@@ -7,9 +7,9 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/last-commit/oxodx/neovim?&style=for-the-badge&color=8ad7eb&logo=git&logoColor=D9E0EE&labelColor=1E202B" />
-  <img src="https://img.shields.io/github/stars/oxodx/neovim?&style=for-the-badge&color=8ad7eb&logo=git&logoColor=D9E0EE&labelColor=1E202B" />
-  <img src="https://img.shields.io/github/repo-size/oxodx/neovim?&style=for-the-badge&color=8ad7eb&logo=git&logoColor=D9E0EE&labelColor=1E202B" />
+  <img src="https://img.shields.io/github/last-commit/oxodx/nvim?&style=for-the-badge&color=8ad7eb&logo=git&logoColor=D9E0EE&labelColor=1E202B" />
+  <img src="https://img.shields.io/github/stars/oxodx/nvim?&style=for-the-badge&color=8ad7eb&logo=git&logoColor=D9E0EE&labelColor=1E202B" />
+  <img src="https://img.shields.io/github/repo-size/oxodx/nvim?&style=for-the-badge&color=8ad7eb&logo=git&logoColor=D9E0EE&labelColor=1E202B" />
 </p>
 
 ---
@@ -138,7 +138,7 @@ Below is a running list of what and how to install the lsp's that are going to b
 ---
 
 <p align="center">
-  <a href="https://github.com/oxodx/neovim/graphs/contributors">Contributors</a> &bull;
+  <a href="https://github.com/oxodx/nvim/graphs/contributors">Contributors</a> &bull;
   <a href="LICENSE">MIT License</a>
 </p>
 
