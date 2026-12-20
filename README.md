@@ -14,124 +14,153 @@
 
 ---
 
-Personal neovim configuration i use on all my machines as my primary editor.
+I use this Neovim setup across my machines. **Space** is the leader key. Press `Space ff` to find a file, `Space fg` to search the project, or `Space ft` to open a floating terminal.
 
-## General Keybinds
+[Setup](#setup) · [Editing](#editing) · [Search and navigation](#search-and-navigation) · [Build and terminal](#build-and-terminal) · [Diagnostics and LSP](#diagnostics-and-lsp) · [Completion](#completion) · [Language servers](#language-servers)
 
-| Mode | Key             | Action                                                                                      |
-|------|-----------------|---------------------------------------------------------------------------------------------|
-| `n`  | `<leader>cd`    | Open Ex mode (`:Ex`)                                                                        |
-| `n`  | `J`             | Join lines while keeping the cursor in place                                                |
-| `n`  | `<C-d>`         | Scroll half-page down and keep the cursor centered                                          |
-| `n`  | `<C-u>`         | Scroll half-page up and keep the cursor centered                                            |
-| `n`  | `n`             | Move to next search result and keep it centered                                             |
-| `n`  | `N`             | Move to previous search result and keep it centered                                         |
-| `n`  | `Q`             | Disable Ex mode                                                                             |
-| `n`  | `<C-k>`         | Jump to next quickfix entry and keep it centered                                            |
-| `n`  | `<C-j>`         | Jump to previous quickfix entry and keep it centered                                        |
-| `n`  | `<leader>k`     | Jump to next location entry and keep it centered                                            |
-| `n`  | `<leader>j`     | Jump to previous location entry and keep it centered                                        |
-| `i`  | `<C-c>`         | Exit insert mode (acts like `Esc`)                                                          |
-| `n`  | `<leader>x`     | Make current file executable (`chmod +x`)                                                   |
-| `n`  | `<leader>u`     | Toggle Undotree                                                                             |
-| `n`  | `<leader>rl`    | Reload the Neovim config (`~/.config/nvim/init.lua`)                                        |
-| `n`  | `<leader><leader>` | Source the current file (`:so`)                                                          |
+## Setup
+
+Start with Neovim 0.11 or newer, Git and ripgrep (`rg`). If you already have a Neovim config, back it up before cloning.
+
+```sh
+git clone https://github.com/oxodx/nvim.git ~/.config/nvim
+nvim
+```
+
+On first launch, [manage.lua](lua/manage.lua) clones missing plugins from [pluginList.lua](lua/pluginList.lua). Language servers and extra Tree-sitter parsers are separate installs. Run `:checkhealth vim.lsp` in a project to check the servers for that buffer.
+
+## Editing
+
+[Editor defaults](lua/config/options.lua) include relative line numbers, mouse support, smart-case search, persistent undo and a guide at column 80. Wrapped lines keep their indentation. Yanks flash briefly, and visible whitespace marks tabs (`»`), trailing spaces (`·`) and nonbreaking spaces (`␣`).
+
+[Indentation](after/plugin/indent.lua) uses two spaces even when a filetype plugin or EditorConfig requests another width. Makefiles keep literal tabs for recipes.
+
+Keys below use Normal mode unless marked otherwise. `Space ff` means press Space, then `f` twice.
+
+| Key | Action |
+| --- | --- |
+| `Space cd` | Open the file explorer (`:Ex`) |
+| `Esc` | Clear search highlighting |
+| `n` / `N` | Repeat search forward or backward relative to the last search and center the match |
+| `Ctrl-d` / `Ctrl-u` | Scroll half a page down or up and center the cursor |
+| `J` | Join lines while keeping the cursor in place |
+| `J` / `K` (Visual) | Move the selection down or up and reindent |
+| `Space s` | Start a substitution for the word under the cursor on this line |
+| `Space d` (Normal or Visual) | Delete without replacing the clipboard |
+| `Space p` (Visual) | Paste over a selection without losing the copied text |
+| `Space y` (Normal or Visual) | Copy a motion or selection via OSC 52, including over SSH in supported terminals |
+| `Space u` | Toggle Undotree |
+| `Space x` | Make the current file executable |
+| `Space dg` | Generate a doc comment for C, C++, Go, Rust or Python |
+| `Space qq` | Split a simple parenthesized argument list across lines |
+| `af` / `if` (Visual or operator-pending) | Select the whole function or its body where Tree-sitter queries support it |
+| `Space th` / `Space tu` | Hide or show the enclosing function or class header |
+| `Ctrl-c` (Insert) | Return to Normal mode |
+| `Space rl` / `Space Space` | Source `init.lua` or the current file |
+| `Space qu` | Quit the current window with `:q` |
+
+## Search and navigation
+
+| Key | Action |
+| --- | --- |
+| `Space ff` / `Space fo` | Find files or reopen recent files |
+| `Space fb` / `Space fq` | Browse buffers or quickfix entries |
+| `Space fg` | Enter a project search term |
+| `Space fs` / `Space fc` | Search for the word under the cursor or the current filename without its extension |
+| `Space fh` / `Space fm` | Browse Neovim help tags or local man pages |
+| `Space fi` | Find files in `~/.config/nvim` |
+| `Space a` | Add the current file to Harpoon |
+| `Ctrl-e` / `Space fl` | Open the Harpoon menu or browse marks in Telescope |
+| `Ctrl-p` / `Ctrl-n` | Jump to the previous or next Harpoon mark |
+
+In a Telescope prompt, move with `Ctrl-j` and `Ctrl-k`. Press `Ctrl-q` to send selected entries, or all results if none are selected, to quickfix.
+
+## Build and terminal
+
+`Space cc` saves the file and prompts for a compile command. The first suggestion uses `gcc -Wall`. A failed build opens quickfix. A successful build prompts for a run command and opens it in a terminal split. Both prompts remember the last command for the session.
+
+| Key | Action |
+| --- | --- |
+| `Space mm` | Run `:make` in the working directory |
+| `Space co` / `Space cl` | Open or close quickfix |
+| `Ctrl-j` / `Ctrl-k` | Jump to the next or previous quickfix entry |
+| `Space cn` / `Space cp` | Same next and previous quickfix jumps |
+| `Space ft` | Toggle the floating terminal (`:Flterm`) |
+| `Esc Esc` (Terminal) | Return to Normal mode without ending the shell |
+
+## Diagnostics and LSP
+
+[Diagnostics](lua/config/diagnostics.lua) update while you type. Pause in Normal mode to see details in a floating window. `Space q` opens the current buffer’s diagnostics in the window’s **location list**. Use `Space k` for the next entry and `Space j` for the previous one.
+
+| Key | Action |
+| --- | --- |
+| `Space li` | Run `:checkhealth vim.lsp` |
+| `K` / `gl` | Show hover documentation or diagnostics |
+| `gd` / `gD` | Go to definition or declaration |
+| `gi` / `go` | Go to implementation or type definition |
+| `gr` / `gs` | Find references or show signature help |
+| `F2` | Rename a symbol |
+| `F3` (Normal or Visual) | Format the buffer or selection asynchronously |
+| `F4` | Show code actions |
+
+Symbol and formatting shortcuts depend on the attached server. The format-on-save hook skips PHP, C and C++.
+
+## Completion
+
+[nvim-cmp](after/plugin/completion.lua) suggests language server results, paths and buffer words. Image filenames stay selectable without a file preview.
+
+| Insert mode | Action |
+| --- | --- |
+| `Ctrl-Space` | Request suggestions |
+| `Tab` / `Shift-Tab` | Move forward or backward in the menu |
+| `Ctrl-n` / `Ctrl-p` | Select the next or previous suggestion |
+| `Enter` / `Ctrl-e` | Accept the selected item or dismiss the menu |
+| `Ctrl-f` / `Ctrl-u` | Scroll documentation down or up |
+
+**Java and Groovy.** Type `ArrayLis` in Java, select `ArrayList` from `java.util` and press Enter. Completion applies the import when the server supplies it. The same workflow works in Groovy and Groovy-based `.gradle` scripts.
+
+**Markdown.** Marksman handles links and navigation. The HTML server supplies tag and attribute completion without formatting the Markdown file. HTML highlighting requires the HTML Tree-sitter parser. Use Enter, `o` or `O` to continue bullets and block quotes.
+
+## Language servers
+
+[plugin/lsp.lua](plugin/lsp.lua) uses Neovim’s native LSP configuration. Install the tools you use on your `PATH`. For example, these npm packages cover the web servers and PHP.
+
+```sh
+npm install -g vscode-langservers-extracted typescript-language-server typescript intelephense
+```
+
+| Filetype | Server command |
+| --- | --- |
+| Markdown | `marksman server` and `vscode-html-language-server` |
+| CSS, SCSS, Less | `vscode-css-language-server` |
+| JSON, JSONC | `vscode-json-language-server` |
+| JavaScript, TypeScript, JSX, TSX | `typescript-language-server` |
+| PHP | `intelephense` |
+| Lua | `lua-language-server` |
+| C, C++, Objective-C, Objective-C++ | `clangd` |
+| C3, D, Odin, Zig | `c3lsp`, `serve-d`, `ols`, `zls` respectively |
+| Go, templ, Rust | `gopls`, `templ lsp`, `rust-analyzer` respectively |
+| Nix, Haskell | `nixd`, `haskell-language-server-wrapper` respectively |
+| Racket, Scheme | `racket -l racket-langserver` |
+
+### Local tool paths
+
+Run `:lua print(vim.fn.stdpath("data"))` to find Neovim’s data directory. On Linux it defaults to `~/.local/share/nvim`. The paths below are relative to that directory.
+
+| Tool | Expected path |
+| --- | --- |
+| Marksman fallback | `bin/marksman` |
+| HTML server fallback | `html/node_modules/.bin/vscode-html-language-server` |
+| Java | `jvm/jdtls/bin/jdtls` with `JAVA_HOME` set to `jvm/jdk25` |
+| Groovy | `jvm/jdk/bin/java` running `jvm/groovy.jar` |
+
+[The JVM config](lua/config/jvm.lua) uses a separate JDT LS workspace per project. For Gradle completion it reads the wrapper version, looks for cached Gradle API jars and falls back to `GRADLE_HOME/lib`. Without a wrapper version it looks for Gradle 9.1.0. Adjust the JVM paths there if your tools live elsewhere.
+
+C3 uses `~/.local/c3/c3c` and `~/.local/c3/lib`. Adjust those paths in [plugin/lsp.lua](plugin/lsp.lua) if needed.
 
 ---
 
-## Visual Mode Keybinds
-
-| Mode | Key             | Action                                                                                      |
-|------|-----------------|---------------------------------------------------------------------------------------------|
-| `v`  | `J`             | Move selected block down                                                                    |
-| `v`  | `K`             | Move selected block up                                                                      |
-| `x`  | `<leader>p`     | Paste without overwriting clipboard                                                         |
-| `v`  | `<leader>y`     | Yank into system clipboard (even on SSH)                                                    |
-
----
-
-## Linting and Formatting
-
-| Mode | Key             | Action                                                                                      |
-|------|-----------------|---------------------------------------------------------------------------------------------|
-| `n`  | `<leader>cc`    | Run `php-cs-fixer` to lint and format PHP files                                             |
-| `n`  | `<F3>`          | Format code (`LSP`)                                                                         |
-
----
-
-## Telescope Keybinds
-
-| Mode | Key             | Action                                                                                      |
-|------|-----------------|---------------------------------------------------------------------------------------------|
-| `n`  | `<leader>ff`    | Find files                                                                                  |
-| `n`  | `<leader>fg`    | Find git-tracked files                                                                      |
-| `n`  | `<leader>fo`    | Open recent files                                                                           |
-| `n`  | `<leader>fq`    | Open quickfix list                                                                          |
-| `n`  | `<leader>fh`    | Open help tags                                                                              |
-| `n`  | `<leader>fb`    | Open buffer list                                                                            |
-| `n`  | `<leader>fs`    | Grep current string                                                                         |
-| `n`  | `<leader>fc`    | Grep instances of the current file name without the extension                               |
-| `n`  | `<leader>fi`    | Find files in Neovim configuration directory (`~/.config/nvim/`)                            |
-
----
-
-## Harpoon Integration
-
-| Mode | Key             | Action                                                                                      |
-|------|-----------------|---------------------------------------------------------------------------------------------|
-| `n`  | `<leader>a`     | Add current file to Harpoon list                                                            |
-| `n`  | `<C-e>`         | Toggle Harpoon quick menu                                                                   |
-| `n`  | `<leader>fl`    | Open Harpoon window with Telescope                                                          |
-| `n`  | `<C-p>`         | Go to previous Harpoon mark                                                                 |
-| `n`  | `<C-n>`         | Go to next Harpoon mark                                                                     |
-
----
-
-## LSP Keybinds
-
-| Mode      | Key        | Action                                                                                      |
-|-----------|------------|---------------------------------------------------------------------------------------------|
-| `n`       | `K`        | Show hover information                                                                      |
-| `n`       | `gd`       | Go to definition                                                                            |
-| `n`       | `gD`       | Go to declaration                                                                           |
-| `n`       | `gi`       | Go to implementation                                                                        |
-| `n`       | `go`       | Go to type definition                                                                       |
-| `n`       | `gr`       | Show references                                                                             |
-| `n`       | `gs`       | Show signature help                                                                         |
-| `n`       | `gl`       | Show diagnostics in a floating window                                                       |
-| `n`       | `<F2>`     | Rename symbol                                                                               |
-| `n`, `x`  | `<F3>`     | Format code asynchronously                                                                 |
-| `n`       | `<F4>`     | Show code actions                                                                           |
-
----
-
-## Miscellaneous
-
-| Mode | Key             | Action                                                                                      |
-|------|-----------------|---------------------------------------------------------------------------------------------|
-| `n`  | `<leader>dg`    | Run `DogeGenerate` (comment documentation generation)                                       |
-| `n`  | `<leader>s`     | Replace all instances of the word under the cursor on the current line                      |
-
----
-
-# LSP servers:
-
-I am migrating my lsp config to /lua/plugins/lsp.lua because nvim v0.11 allows a very minimal debloated way to setup language server protocols. 
-
-Below is a running list of what and how to install the lsp's that are going to be configured in this build. I will avoid mason for now because I think its better to have full control over your system, and not outsource it to mason. Just uncommonet `return {` in /plugins/lsp.lua from the original lspconfig if you want to go that route.
-
-1. { lua-language-server } 
-  - refer to distro ( pacman -Ss lua-language-server )
-2. { css-language-server --studio, html-language-server }
-  - npm install -g vscode-langservers-extracted
-3. { intelephense }
-  - npm install -g intelephense
-4. { typescript-language-server }
-  - npm install -g typescript-language-server typescript
-
----
-
-# Credits:
+## Credits
 
 - [**tonybanters/nvim**](https://github.com/tonybanters/nvim)
 
@@ -141,4 +170,3 @@ Below is a running list of what and how to install the lsp's that are going to b
   <a href="https://github.com/oxodx/nvim/graphs/contributors">Contributors</a> &bull;
   <a href="LICENSE">MIT License</a>
 </p>
-
