@@ -27,7 +27,11 @@ git clone https://github.com/oxodx/nvim.git ~/.config/nvim
 nvim
 ```
 
-On first launch, [manage.lua](lua/manage.lua) clones missing plugins from [pluginList.lua](lua/pluginList.lua). Language servers and extra Tree-sitter parsers are separate installs. Run `:checkhealth vim.lsp` in a project to check the servers for that buffer.
+On first launch, [the bootstrap](lua/config/lazy.lua) installs [folke/lazy.nvim](https://github.com/folke/lazy.nvim). It downloads the plugins in [pluginList.lua](lua/pluginList.lua) using the versions in [lazy-lock.json](lazy-lock.json).
+
+Open `:Lazy` to manage plugins. Use `:Lazy update` to update plugins and the lockfile, or `:Lazy restore` to return to the versions in the lockfile.
+
+Language servers and extra Tree-sitter parsers are separate installs. Run `:checkhealth vim.lsp` in a project to check the servers for that buffer.
 
 ## Editing
 
@@ -62,7 +66,7 @@ Keys below use Normal mode unless marked otherwise. `Space ff` means press Space
 
 ### File sidebar
 
-Press `Space e` to toggle [nvim-tree](after/plugin/tree.lua) on the left. Press `Space E` to open the sidebar and focus the current file, changing the tree root if needed. `Space cd` still opens the built-in netrw explorer (`:Ex`).
+Press `Space e` to load and toggle [nvim-tree](lua/pluginList.lua) on the left. Press `Space E` to open the sidebar and focus the current file, changing the tree root if needed. `Space cd` still opens the built-in netrw explorer (`:Ex`).
 
 | Key in the sidebar | Action |
 | --- | --- |
