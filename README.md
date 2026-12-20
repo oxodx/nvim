@@ -1,6 +1,20 @@
-# Neovim Keybinds Documentation
+<div align="center">
+  <h1> [ neovim ] </h1>
+</div>
 
-This document provides a simple and organized overview of all the custom keybinds defined in my Neovim configuration.
+<p align="center">
+  <b>oxod's neovim configuration.</b>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/last-commit/oxodx/neovim?&style=for-the-badge&color=8ad7eb&logo=git&logoColor=D9E0EE&labelColor=1E202B" />
+  <img src="https://img.shields.io/github/stars/oxodx/neovim?&style=for-the-badge&color=8ad7eb&logo=git&logoColor=D9E0EE&labelColor=1E202B" />
+  <img src="https://img.shields.io/github/repo-size/oxodx/neovim?&style=for-the-badge&color=8ad7eb&logo=git&logoColor=D9E0EE&labelColor=1E202B" />
+</p>
+
+---
+
+Personal neovim configuration i use on all my machines as my primary editor.
 
 ## General Keybinds
 
@@ -115,7 +129,16 @@ Below is a running list of what and how to install the lsp's that are going to b
 4. { typescript-language-server }
   - npm install -g typescript-language-server typescript
 
+---
+
 # Credits:
 
 - [**tonybanters/nvim**](https://github.com/tonybanters/nvim)
+
+---
+
+<p align="center">
+  <a href="https://github.com/oxodx/neovim/graphs/contributors">Contributors</a> &bull;
+  <a href="LICENSE">MIT License</a>
+</p>
 
