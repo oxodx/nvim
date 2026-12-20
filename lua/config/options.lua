@@ -1,58 +1,78 @@
-local set = vim.opt
-
 -- Line numbers
-set.relativenumber = true
-set.number = true
+vim.opt.relativenumber = true
+vim.opt.number = true
+
+-- Enable mouse mode
+vim.opt.mouse = "a"
 
 -- Indentation and tabs
-set.tabstop = 2
-set.softtabstop = 2
-set.shiftwidth = 2
-set.autoindent = true
-set.expandtab = true
+vim.opt.tabstop = 2
+vim.opt.softtabstop = 2
+vim.opt.shiftwidth = 2
+vim.opt.autoindent = true
+vim.opt.expandtab = true
+vim.opt.breakindent = true
 
 -- Search settings
-set.ignorecase = true
-set.smartcase = true
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
 
 -- Appearance
-set.termguicolors = true
-set.background = "dark"
-set.signcolumn = "yes"
+vim.opt.termguicolors = true
+vim.opt.background = "dark"
+vim.opt.signcolumn = "yes"
+
+-- Keep signcolumn by default
+vim.opt.signcolumn = "yes"
 
 -- Cursor line
-set.cursorline = true
+vim.opt.cursorline = true
 
 -- 80th column
-set.colorcolumn = "80"
+vim.opt.colorcolumn = "80"
 
 -- Clipboard
-set.clipboard:append("unnamedplus")
+vim.opt.clipboard:append("unnamedplus")
 
 -- Backspace
-set.backspace = "indent,eol,start"
+vim.opt.backspace = "indent,eol,start"
 
 -- Split windows
-set.splitbelow = true
-set.splitright = true
+vim.opt.splitbelow = true
+vim.opt.splitright = true
 
 -- dw/diw/ciw works on full-word
-set.iskeyword:append("-")
+vim.opt.iskeyword:append("-")
 
 -- Keep cursor at least 8 rows from top/bottom
-set.scrolloff = 8
+vim.opt.scrolloff = 8
 
 -- Undo dir settings
-set.swapfile = false
-set.backup = false
-set.undodir = os.getenv("HOME") .. "/.vim/undodir"
-set.undofile = true
+vim.opt.swapfile = false
+vim.opt.backup = false
+vim.opt.undodir = os.getenv("HOME") .. "/.vim/undodir"
+vim.opt.undofile = true
 
 -- Incremental search
-set.incsearch = true
+vim.opt.incsearch = true
 
 -- Faster cursor hold
-set.updatetime = 50
+vim.opt.updatetime = 50
+
+-- Sets how neovim will display certain whitespace characters in the editor
+vim.opt.list = true
+vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
+
+-- Highlight when yanking text
+-- Try it with 'yap' in normal mode
+-- See ':help vim.highlight.on_yank()'
+vim.api.nvim_create_autocmd('TextYankPost', {
+  desc = 'Highlight when yanking text',
+  group = vim.api.nvim_create_augroup('highlight-yank', { clear = true }),
+  callback = function()
+    vim.highlight.on_yank()
+  end,
+})
 
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "qf",
@@ -63,4 +83,3 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.cmd.resize(math.max(3, math.min(n, max)))
   end,
 })
-
