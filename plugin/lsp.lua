@@ -135,6 +135,25 @@ vim.api.nvim_create_autocmd('LspAttach', {
 local caps = require("cmp_nvim_lsp").default_capabilities()
 require("config.jvm")(caps)
 
+-- Use HTML completion alongside Marksman without treating prose as an HTML document for formatting.
+local html = vim.fn.exepath('vscode-html-language-server')
+if html == '' then
+    html = vim.fn.stdpath('data') .. '/html/node_modules/.bin/vscode-html-language-server'
+end
+vim.lsp.config['markdown_html'] = {
+    cmd = { html, '--stdio' },
+    filetypes = { 'markdown' },
+    capabilities = caps,
+    init_options = { provideFormatter = false, embeddedLanguages = {} },
+    on_init = function(client)
+        local server = client.server_capabilities
+        client.server_capabilities = {
+            textDocumentSync = server.textDocumentSync,
+            completionProvider = server.completionProvider,
+        }
+    end,
+}
+
 local marksman = vim.fn.exepath('marksman')
 vim.lsp.config['marksman'] = {
     cmd = { marksman ~= '' and marksman or vim.fn.stdpath('data') .. '/bin/marksman', 'server' },
