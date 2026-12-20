@@ -134,6 +134,15 @@ vim.api.nvim_create_autocmd('LspAttach', {
 })
 local caps = require("cmp_nvim_lsp").default_capabilities()
 require("config.jvm")(caps)
+
+local marksman = vim.fn.exepath('marksman')
+vim.lsp.config['marksman'] = {
+    cmd = { marksman ~= '' and marksman or vim.fn.stdpath('data') .. '/bin/marksman', 'server' },
+    filetypes = { 'markdown' },
+    root_markers = { '.marksman.toml', '.git' },
+    capabilities = caps,
+}
+
 vim.lsp.config['luals'] = {
     cmd = { 'lua-language-server' },
     filetypes = { 'lua' },

@@ -6,6 +6,7 @@ set.number = true
 
 -- Indentation and tabs
 set.tabstop = 2
+set.softtabstop = 2
 set.shiftwidth = 2
 set.autoindent = true
 set.expandtab = true
