@@ -133,6 +133,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
     end,
 })
 local caps = require("cmp_nvim_lsp").default_capabilities()
+require("config.jvm")(caps)
 vim.lsp.config['luals'] = {
     cmd = { 'lua-language-server' },
     filetypes = { 'lua' },
