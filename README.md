@@ -39,7 +39,6 @@ Keys below use Normal mode unless marked otherwise. `Space ff` means press Space
 
 | Key | Action |
 | --- | --- |
-| `Space cd` | Open the file explorer (`:Ex`) |
 | `Esc` | Clear search highlighting |
 | `n` / `N` | Repeat search forward or backward relative to the last search and center the match |
 | `Ctrl-d` / `Ctrl-u` | Scroll half a page down or up and center the cursor |
@@ -60,6 +59,19 @@ Keys below use Normal mode unless marked otherwise. `Space ff` means press Space
 | `Space qu` | Quit the current window with `:q` |
 
 ## Search and navigation
+
+### File sidebar
+
+Press `Space e` to toggle [nvim-tree](after/plugin/tree.lua) on the left. Press `Space E` to open the sidebar and focus the current file, changing the tree root if needed. `Space cd` still opens the built-in netrw explorer (`:Ex`).
+
+| Key in the sidebar | Action |
+| --- | --- |
+| `Enter` | Open a file or expand and collapse a directory |
+| `a` / `r` | Create a file or directory, or rename the selected entry |
+| `H` / `R` | Toggle hidden files or refresh the tree |
+| `g?` / `q` | Show all sidebar shortcuts or close the sidebar |
+
+### Telescope and Harpoon
 
 | Key | Action |
 | --- | --- |
