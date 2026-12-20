@@ -5,8 +5,38 @@ if has_lsp then
 else
   vim.notify("cmp-nvim-lsp unavailable. LSP completion disabled.", vim.log.levels.WARN)
 end
-cmp.register_source("path", require("cmp_path").new())
+-- Keep image paths selectable without opening the files for a text preview.
+local path = require("cmp_path")
+local resolve = path.resolve
+local images = { png=true, jpg=true, jpeg=true, gif=true, svg=true, webp=true,
+  bmp=true, ico=true, avif=true, tif=true, tiff=true, heic=true, jxl=true }
+function path:resolve(item, callback)
+  local ext = item.label:lower():match("%.(%w+)$")
+  if images[ext] then return callback(item) end
+  return resolve(self, item, callback)
+end
 cmp.register_source("buffer", require("cmp_buffer"))
+
+-- Filter only the documentation popup, leaving completion edits untouched.
+local entry = require("cmp.entry")
+local documentation = entry.get_documentation
+function entry:get_documentation()
+  local lines = {}
+  local fenced = false
+  for _, line in ipairs(documentation(self)) do
+    if line:match("^%s*```") then
+      fenced = not fenced
+    elseif not fenced then
+      local clean = line:gsub("!%[([^%]]*)%]%b()", "%1")
+        :gsub("!%[([^%]]*)%]%b[]", "%1")
+        :gsub("<[Ii][Mm][Gg]%s[^>]*>", "")
+      if clean ~= line and not clean:find("%S") then clean = nil end
+      line = clean
+    end
+    if line then table.insert(lines, line) end
+  end
+  return lines
+end
 
 cmp.setup({
   preselect = cmp.PreselectMode.Item,
