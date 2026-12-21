@@ -17,14 +17,6 @@ vim.diagnostic.config({
         header = '',
         prefix = '',
     },
-    signs         = {
-        text = {
-            [vim.diagnostic.severity.ERROR] = '✘',
-            [vim.diagnostic.severity.WARN]  = '▲',
-            [vim.diagnostic.severity.HINT]  = '⚑',
-            [vim.diagnostic.severity.INFO]  = '»',
-        },
-    },
 })
 
 local orig = vim.lsp.util.open_floating_preview
@@ -126,23 +118,9 @@ vim.api.nvim_create_autocmd('LspAttach', {
                 callback = vim.lsp.buf.clear_references,
             })
         end
-
-        local excludedFiletypes = { php = true, c = true, cpp = true }
-        if not client:supports_method('textDocument/willSaveWaitUntil')
-            and client:supports_method('textDocument/formatting')
-            and not excludedFiletypes[vim.bo[buf].filetype]
-        then
-            vim.api.nvim_create_autocmd('BufWritePre', {
-                group = vim.api.nvim_create_augroup('my.lsp.format', { clear = false }),
-                buffer = buf,
-                callback = function()
-                    vim.lsp.buf.format({ bufnr = buf, id = client.id, timeout_ms = 1000 })
-                end,
-            })
-        end
     end,
 })
-require("config.jvm")()
+require("oxvim.jvm")()
 
 -- Use HTML completion alongside Marksman without treating prose as an HTML document for formatting.
 local html = vim.fn.exepath('vscode-html-language-server')
@@ -344,6 +322,11 @@ vim.filetype.add({
         templ = 'templ',
     },
 })
+
+for name, overrides in pairs(oxvim.lang) do
+    vim.lsp.config(name, overrides)
+    vim.lsp.enable(name)
+end
 
 -- Use nvim-lspconfig defaults for servers without local overrides.
 vim.lsp.enable({

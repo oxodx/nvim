@@ -27,18 +27,18 @@ git clone https://github.com/oxodx/nvim.git ~/.config/nvim
 nvim
 ```
 
-On first launch, [the bootstrap](lua/config/pluginLoader.lua) installs [folke/lazy.nvim](https://github.com/folke/lazy.nvim). It downloads the plugins in [plugins.lua](lua/config/plugins.lua) using the versions in [lazy-lock.json](lazy-lock.json).
+On first launch, [the bootstrap](lua/oxvim/pluginLoader.lua) installs [folke/lazy.nvim](https://github.com/folke/lazy.nvim). It downloads the plugins in [plugins.lua](lua/oxvim/plugins.lua) using the versions in [lazy-lock.json](lazy-lock.json).
 
 Open `:Lazy` to manage plugins. Use `:Lazy update` to update plugins and the lockfile, or `:Lazy restore` to return to the versions in the lockfile.
 
 | Command | Action |
 | --- | --- |
-| `:PluginsList` | List enabled plugins from `lua/config/plugins.lua` |
+| `:PluginsList` | List enabled plugins from `lua/oxvim/plugins.lua` |
 | `:PluginsReload` | Reread the plugin list and install missing plugins |
 | `:PluginsInstall` | Install missing plugins using locked versions when available |
 | `:PluginsUpdate` | Update the listed plugins, leaving lazy.nvim itself alone |
 
-After editing the plugin list, run `:PluginsReload` to refresh it. Restart Neovim to apply changes to loaded plugins and their keymaps. Removed plugins stay on disk until you run `:Lazy clean`.
+After editing the plugin list, run `:PluginsReload` to refresh it. Restart Neovim to apply changes to loaded plugins and their keymaps. Reload also cleans previously managed plugins removed from the list.
 
 Use `:Mason` to install language tools and `:checkhealth vim.lsp` to see which servers attach. Existing tools on your `PATH` take priority over Mason installs.
 
@@ -48,9 +48,22 @@ For native fuzzy matching, Telescope builds fzf with a C compiler and uses Make 
 :TSInstall java groovy html css javascript typescript tsx json php
 ```
 
+## OxVim settings
+
+Create `config.lua` alongside `init.lua` to override [the defaults](lua/oxvim/config/defaults.lua). For example, to enable a transparent background and format Lua files on save, use
+
+```lua
+oxvim.transparentWindow = true
+oxvim.formatOnSave.enabled = true
+oxvim.formatOnSave.pattern = "*.lua"
+oxvim.keys.n = { ["<leader>ol"] = "<cmd>OxvimLog<CR>" }
+```
+
+Saving `config.lua` reloads the theme, formatting, custom keymaps and autocommands. Restart Neovim for leader, plugin or language server changes. Add lazy.nvim specs to `oxvim.plugins`, override core specs by name in `oxvim.builtin`, and set native LSP overrides by server name in `oxvim.lang`. Use `:OxvimLog` to open the log.
+
 ## Editing
 
-[Editor defaults](lua/config/options.lua) include relative line numbers, mouse support, smart-case search, persistent undo and a guide at column 80. Wrapped lines keep their indentation. Yanks flash briefly, and visible whitespace marks tabs (`»`), trailing spaces (`·`) and nonbreaking spaces (`␣`).
+[Editor defaults](lua/oxvim/options.lua) include relative line numbers, mouse support, smart-case search, persistent undo and a guide at column 80. Wrapped lines keep their indentation. Yanks flash briefly, and visible whitespace marks tabs (`»`), trailing spaces (`·`) and nonbreaking spaces (`␣`).
 
 [Indentation](after/plugin/indent.lua) uses two spaces even when a filetype plugin or EditorConfig requests another width. Makefiles keep literal tabs for recipes.
 
@@ -83,7 +96,7 @@ Pause after a leader key to see WhichKey suggestions, or use `Space ?` to browse
 
 ### File sidebar
 
-Press `Space e` to load and toggle [nvim-tree](lua/config/plugins.lua) on the left. Press `Space E` to open the sidebar and focus the current file, changing the tree root if needed. `Space cd` still opens the built-in netrw explorer (`:Ex`).
+Press `Space e` to load and toggle [nvim-tree](lua/oxvim/plugins.lua) on the left. Press `Space E` to open the sidebar and focus the current file, changing the tree root if needed. `Space cd` still opens the built-in netrw explorer (`:Ex`).
 
 | Key in the sidebar | Action |
 | --- | --- |
@@ -140,7 +153,7 @@ Gitsigns marks changes next to line numbers. Fugitive provides `:Git` for reposi
 
 ## Diagnostics and LSP
 
-[Diagnostics](lua/config/diagnostics.lua) update while you type. Pause in Normal mode to see details in a floating window. `Space q` opens the current buffer’s diagnostics in the window’s **location list**. Use `Space k` for the next entry and `Space j` for the previous one.
+[Diagnostics](lua/oxvim/diagnostics.lua) update while you type. Pause in Normal mode to see details in a floating window. `Space q` opens the current buffer’s diagnostics in the window’s **location list**. Use `Space k` for the next entry and `Space j` for the previous one.
 
 | Key | Action |
 | --- | --- |
@@ -153,7 +166,7 @@ Gitsigns marks changes next to line numbers. Fugitive provides `:Git` for reposi
 | `F3` (Normal or Visual) | Format the buffer or selection asynchronously |
 | `F4` | Show code actions |
 
-Symbol and formatting shortcuts depend on the attached server. The format-on-save hook skips PHP, C and C++.
+Symbol and formatting shortcuts depend on the attached server. Format on save is off by default. Use `F3` for manual formatting.
 
 ## Completion
 
@@ -206,7 +219,7 @@ Run `:lua print(vim.fn.stdpath("data"))` to find Neovim’s data directory. On L
 | Java | `jvm/jdtls/bin/jdtls` with `JAVA_HOME` set to `jvm/jdk25` |
 | Groovy | `jvm/jdk/bin/java` running `jvm/groovy.jar` |
 
-[The JVM config](lua/config/jvm.lua) uses a separate JDT LS workspace per project. For Gradle completion it reads the wrapper version, looks for cached Gradle API jars and falls back to `GRADLE_HOME/lib`. Without a wrapper version it looks for Gradle 9.1.0. Adjust the JVM paths there if your tools live elsewhere.
+[The JVM config](lua/oxvim/jvm.lua) uses a separate JDT LS workspace per project. For Gradle completion it reads the wrapper version, looks for cached Gradle API jars and falls back to `GRADLE_HOME/lib`. Without a wrapper version it looks for Gradle 9.1.0. Adjust the JVM paths there if your tools live elsewhere.
 
 C3 uses `~/.local/c3/c3c` and `~/.local/c3/lib`. Adjust those paths in [plugin/lsp.lua](plugin/lsp.lua) if needed.
 

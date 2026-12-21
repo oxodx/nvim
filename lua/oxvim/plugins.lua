@@ -1,10 +1,10 @@
 local corePlugins = {
-  { "folke/lazy.nvim", tag = "stable" },
+  { "folke/lazy.nvim",       tag = "stable" },
   { "folke/tokyonight.nvim", priority = 1000 },
   "nvim-lua/plenary.nvim",
   "nvim-tree/nvim-web-devicons",
-  { "Tastyep/structlog.nvim", lazy = true },
-  { "nvim-lualine/lualine.nvim", opts = { options = { theme = "tokyonight" } } },
+  { "Tastyep/structlog.nvim",             lazy = true },
+  { "nvim-lualine/lualine.nvim",          opts = { options = { theme = "auto", icons_enabled = oxvim.useIcons } } },
   { "brenoprata10/nvim-highlight-colors", opts = {} },
   {
     "folke/which-key.nvim",
@@ -35,10 +35,10 @@ local corePlugins = {
     dependencies = { "neovim/nvim-lspconfig" },
     config = function()
       require("nlspsettings").setup()
-      require("config.serverSettings").setupCommands()
+      require("oxvim.serverSettings").setupCommands()
     end,
   },
-  { "folke/lazydev.nvim", ft = "lua", opts = {} },
+  { "folke/lazydev.nvim",   ft = "lua",                opts = {} },
 
   -- Completion sources register themselves in after/plugin.
   "hrsh7th/nvim-cmp",
@@ -65,9 +65,12 @@ local corePlugins = {
       require("cmp").event:on("confirm_done", require("nvim-autopairs.completion.cmp").on_confirm_done())
     end,
   },
-  { "nvim-treesitter/nvim-treesitter", branch = "main", lazy = false },
-  { "JoosepAlviste/nvim-ts-context-commentstring", main = "ts_context_commentstring",
-    opts = { enable_autocmd = false } },
+  { "nvim-treesitter/nvim-treesitter", branch = "main",     lazy = false },
+  {
+    "JoosepAlviste/nvim-ts-context-commentstring",
+    main = "ts_context_commentstring",
+    opts = { enable_autocmd = false }
+  },
   {
     "numToStr/Comment.nvim",
     main = "Comment",
@@ -83,7 +86,7 @@ local corePlugins = {
     dependencies = { "nvim-telescope/telescope.nvim" },
     cond = vim.fn.executable("cc") == 1,
     build = vim.fn.executable("make") == 1 and "make"
-      or "mkdir -p build && cc -O3 -fPIC -std=gnu99 -shared src/fzf.c -o build/libfzf.so",
+        or "mkdir -p build && cc -O3 -fPIC -std=gnu99 -shared src/fzf.c -o build/libfzf.so",
   },
   {
     "ahmedkhalf/project.nvim",
@@ -94,7 +97,7 @@ local corePlugins = {
       patterns = { ".git", "settings.gradle", "settings.gradle.kts", "pom.xml", "Makefile", "package.json" },
     },
   },
-  { "ThePrimeagen/harpoon", branch = "harpoon2", dependencies = { "nvim-lua/plenary.nvim" } },
+  { "ThePrimeagen/harpoon",            branch = "harpoon2", dependencies = { "nvim-lua/plenary.nvim" } },
   {
     "nvim-tree/nvim-tree.lua",
     cmd = { "NvimTreeToggle", "NvimTreeFindFile", "NvimTreeOpen" },
@@ -102,7 +105,12 @@ local corePlugins = {
       { "<leader>e", "<cmd>NvimTreeToggle<CR>",    desc = "Toggle file tree" },
       { "<leader>E", "<cmd>NvimTreeFindFile!<CR>", desc = "Reveal current file in tree" },
     },
-    opts = { hijack_netrw = false },
+    opts = {
+      hijack_netrw = false,
+      renderer = { icons = { show = {
+        file = oxvim.useIcons, folder = oxvim.useIcons, git = oxvim.useIcons,
+      } } },
+    },
   },
   {
     "tamago324/lir.nvim",
@@ -112,12 +120,18 @@ local corePlugins = {
     config = function()
       local actions = require("lir.actions")
       require("lir").setup({
-        devicons = { enable = true },
+        devicons = { enable = oxvim.useIcons },
         mappings = {
-          ["<CR>"] = actions.edit, l = actions.edit, h = actions.up,
-          q = actions.quit, ["."] = actions.toggle_show_hidden,
-          ["<C-v>"] = actions.vsplit, ["<C-s>"] = actions.split,
-          N = actions.newfile, K = actions.mkdir, R = actions.rename,
+          ["<CR>"] = actions.edit,
+          l = actions.edit,
+          h = actions.up,
+          q = actions.quit,
+          ["."] = actions.toggle_show_hidden,
+          ["<C-v>"] = actions.vsplit,
+          ["<C-s>"] = actions.split,
+          N = actions.newfile,
+          K = actions.mkdir,
+          R = actions.rename,
         },
       })
     end,
@@ -157,6 +171,16 @@ local corePlugins = {
   "ojroques/vim-oscyank",
   "captbaritone/better-indent-support-for-php-with-html",
 }
+
+for index, spec in ipairs(corePlugins) do
+  local plugin = type(spec) == "string" and { spec } or spec
+  local name = plugin.name or vim.fs.basename(plugin[1])
+  local overrides = oxvim.builtin[name]
+  if overrides ~= nil then
+    if type(overrides) == "boolean" then overrides = { enabled = overrides } end
+    corePlugins[index] = vim.tbl_deep_extend("force", plugin, overrides)
+  end
+end
 
 -- Without an optional snapshot, lazy.nvim manages revisions via its lockfile.
 local snapshotPath = joinPaths(getNeovimBaseDir(), "snapshots", "default.json")
