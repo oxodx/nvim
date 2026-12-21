@@ -1,10 +1,19 @@
 local pluginLoader = {}
 
 local utils = require "oxvim.utils"
-local log = require("oxvim.log").logger
+local log = require "oxvim.core.log"
 
 local pluginsDir = joinPaths(getRuntimeDir(), "site", "pack", "lazy", "opt")
 local initialized = false
+
+-- Prefer lazy-lock.json unless a bundled snapshot pins core revisions.
+function pluginLoader.getSnapshot()
+  local path = joinPaths(getNeovimBaseDir(), "snapshots", "default.json")
+  if vim.env.OXVIM_DEV_MODE or vim.env.NEOVIM_DEV_MODE or vim.fn.filereadable(path) == 0 then
+    return {}
+  end
+  return vim.json.decode(table.concat(vim.fn.readfile(path), "\n"))
+end
 
 function pluginLoader.init(opts)
   opts = opts or {}
@@ -34,19 +43,11 @@ function pluginLoader.init(opts)
       }
       if vim.v.shell_error ~= 0 then error(output) end
 
-      local defaultSnapshotPath = joinPaths(
-        getNeovimBaseDir(), "snapshots", "default.json"
-      )
-      if vim.fn.filereadable(defaultSnapshotPath) == 1 then
-        local snapshot = vim.fn.json_decode(vim.fn.readfile(defaultSnapshotPath))
-        local commit = vim.tbl_get(snapshot, "lazy.nvim", "commit")
-        if commit then
-          assert(commit:match "^%x+$", "Invalid lazy.nvim snapshot commit")
-          output = vim.fn.system {
-            "git", "-C", lazyInstallDir, "checkout", commit,
-          }
-          if vim.v.shell_error ~= 0 then error(output) end
-        end
+      local commit = vim.tbl_get(pluginLoader.getSnapshot(), "lazy.nvim", "commit")
+      if commit then
+        assert(commit:match "^%x+$", "Invalid lazy.nvim snapshot commit")
+        output = vim.fn.system { "git", "-C", lazyInstallDir, "checkout", commit }
+        if vim.v.shell_error ~= 0 then error(output) end
       end
     end
   end
@@ -106,10 +107,10 @@ end
 
 function pluginLoader.load(configurations)
   if vim.g.lazy_did_setup then return end
-  log.debug "loading plugins configuration"
+  log:debug "loading plugins configuration"
   local lazyAvailable, lazy = pcall(require, "lazy")
   if not lazyAvailable then
-    log.warn "skipping plugin configuration until lazy.nvim is installed"
+    log:warn "skipping plugin configuration until lazy.nvim is installed"
     vim.notify(lazy, vim.log.levels.ERROR)
     return
   end
@@ -125,20 +126,17 @@ function pluginLoader.load(configurations)
   end, debug.traceback)
 
   if not statusOk then
-    log.warn "problems detected while loading plugin configurations"
-    log.trace(err)
+    log:warn "problems detected while loading plugin configurations"
+    log:trace(err)
     vim.notify(err, vim.log.levels.ERROR)
   end
 end
 
 function pluginLoader.getCorePlugins()
   local names = {}
-  local plugins = require "oxvim.plugins"
-  local getName = require("lazy.core.plugin").Spec.get_name
-  for _, spec in ipairs(plugins) do
-    if type(spec) == "string" then spec = { spec } end
-    if spec.enabled == true or spec.enabled == nil then
-      table.insert(names, spec.name or getName(spec[1]))
+  for _, spec in ipairs(require "oxvim.plugins") do
+    if spec.enabled ~= false then
+      names[#names + 1] = spec.name or vim.fs.basename(spec[1]):gsub("%.git$", "")
     end
   end
   return names
@@ -146,12 +144,12 @@ end
 
 function pluginLoader.syncCorePlugins()
   local corePlugins = pluginLoader.getCorePlugins()
-  log.trace(string.format("Syncing core plugins: [%s]", table.concat(corePlugins, ", ")))
+  log:trace(string.format("Syncing core plugins: [%s]", table.concat(corePlugins, ", ")))
   require("lazy").update { wait = true, plugins = corePlugins }
 end
 
 function pluginLoader.ensurePlugins()
-  log.debug "calling lazy.install()"
+  log:debug "calling lazy.install()"
   require("lazy").install { wait = true, lockfile = true }
 end
 

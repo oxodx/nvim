@@ -18,8 +18,51 @@ local function toggleQuickfix()
   end
 end
 
+local function compileAndRun()
+  vim.cmd.write()
+  local exe = vim.fn.expand "%:.:r"
+  local src = vim.fn.expand "%:."
+  local default = vim.g.last_compile_cmd or string.format("gcc -Wall -o %s %s", exe, src)
+
+  local cmd = vim.fn.input {
+    prompt = "Compile: ",
+    default = default,
+    cancelreturn = vim.NIL,
+  }
+  if cmd == vim.NIL or cmd == "" then
+    return
+  end
+  vim.g.last_compile_cmd = cmd
+
+  local output = vim.fn.systemlist(cmd)
+  if vim.v.shell_error ~= 0 then
+    vim.fn.setqflist({}, " ", {
+      title = cmd,
+      lines = output,
+      efm = vim.o.errorformat,
+    })
+    vim.cmd.copen()
+    return
+  end
+
+  local runDefault = vim.g.last_run_cmd or ("./" .. exe)
+  local run = vim.fn.input {
+    prompt = "Run: ",
+    default = runDefault,
+    cancelreturn = vim.NIL,
+  }
+  if run == vim.NIL or run == "" then
+    return
+  end
+  vim.g.last_run_cmd = run
+
+  vim.cmd("botright 15split | terminal " .. run)
+  vim.cmd.startinsert()
+end
+
 local defaults = {
   insertMode = {
+    ["<C-c>"] = "<Esc>",
     ["<A-j>"] = "<Esc>:m .+1<CR>==gi",
     ["<A-k>"] = "<Esc>:m .-2<CR>==gi",
     ["<A-Up>"] = "<C-\\><C-N><C-w>k",
@@ -28,6 +71,37 @@ local defaults = {
     ["<A-Right>"] = "<C-\\><C-N><C-w>l",
   },
   normalMode = {
+    ["<Esc>"] = "<cmd>nohlsearch<CR>",
+    ["J"] = "mzJ`z",
+    ["<C-d>"] = "<C-d>zz",
+    ["<C-u>"] = "<C-u>zz",
+    ["n"] = "nzzzv",
+    ["N"] = "Nzzzv",
+    ["Q"] = "<nop>",
+    ["<leader>cd"] = vim.cmd.Ex,
+    ["<leader>q"] = { vim.diagnostic.setloclist, { desc = "Buffer diagnostics" } },
+    ["<leader>qu"] = "<cmd>quit<CR>",
+    ["<leader>d"] = [["_d]],
+    ["<leader>k"] = "<cmd>lnext<CR>zz",
+    ["<leader>j"] = "<cmd>lprev<CR>zz",
+    ["<leader>cc"] = { compileAndRun, { desc = "Compile and run" } },
+    ["<leader>cl"] = "<cmd>cclose<CR>",
+    ["<leader>co"] = "<cmd>copen<CR>",
+    ["<leader>cn"] = "<cmd>cnext<CR>zz",
+    ["<leader>cp"] = "<cmd>cprev<CR>zz",
+    ["<leader>s"] = [[:s/\<<C-r><C-w>\>//gI<Left><Left><Left>]],
+    ["<leader>x"] = "<cmd>!chmod +x %<CR>",
+    ["<leader>y"] = "<Plug>OSCYankOperator",
+    ["<leader>rl"] = {
+      function()
+        require("oxvim.config"):reload()
+      end,
+      { desc = "Reload OxVim configuration" },
+    },
+    ["<leader>u"] = "<cmd>UndotreeToggle<CR>",
+    ["<leader>li"] = "<cmd>checkhealth vim.lsp<CR>",
+    ["<leader>mm"] = "<cmd>make<CR>",
+    ["<leader><leader>"] = "<cmd>source<CR>",
     ["<C-h>"] = "<C-w>h",
     ["<C-j>"] = "<C-w>j",
     ["<C-k>"] = "<C-w>k",
@@ -43,13 +117,22 @@ local defaults = {
     ["<C-q>"] = { toggleQuickfix, { desc = "Toggle quickfix" } },
   },
   termMode = {
+    ["<Esc><Esc>"] = { "<C-\\><C-n>", { desc = "Exit terminal mode" } },
     ["<C-h>"] = "<C-\\><C-N><C-w>h",
     ["<C-j>"] = "<C-\\><C-N><C-w>j",
     ["<C-k>"] = "<C-\\><C-N><C-w>k",
     ["<C-l>"] = "<C-\\><C-N><C-w>l",
   },
-  visualMode = { ["<"] = "<gv", [">"] = ">gv" },
+  visualMode = {
+    ["<"] = "<gv",
+    [">"] = ">gv",
+    ["J"] = ":m '>+1<CR>gv=gv",
+    ["K"] = ":m '<-2<CR>gv=gv",
+    ["<leader>d"] = [["_d]],
+    ["<leader>y"] = "<Plug>OSCYankVisual",
+  },
   visualBlockMode = {
+    ["<leader>p"] = [["_dP]],
     ["<A-j>"] = ":m '>+1<CR>gv=gv",
     ["<A-k>"] = ":m '<-2<CR>gv=gv",
   },
@@ -104,13 +187,14 @@ function M.clear(keymaps)
 end
 
 function M.loadDefaults()
-  require "oxvim.keybinds"
   M.load(defaults)
 end
 
 function M.emptyKeys()
   local keys = {}
-  for mode in pairs(modeAdapters) do keys[mode] = {} end
+  for mode in pairs(modeAdapters) do
+    keys[mode] = {}
+  end
   return keys
 end
 

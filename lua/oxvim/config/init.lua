@@ -1,6 +1,6 @@
 local utils = require "oxvim.utils"
 local settings = require "oxvim.config.settings"
-local log = require "oxvim.log"
+local autocmds = require "oxvim.core.autocmds"
 
 local M = {}
 local userConfigFile = utils.joinPaths(getConfigDir(), "config.lua")
@@ -15,9 +15,7 @@ end
 
 ---Initialize OxVim defaults before applying user overrides.
 function M:init()
-  _G.oxvim = vim.deepcopy(require "oxvim.config.defaults")
   settings.loadDefaults()
-  require "oxvim.diagnostics"
 end
 
 local function readConfig(path)
@@ -46,7 +44,7 @@ function M:load(configPath)
   _G.oxvim = vim.deepcopy(require "oxvim.config.defaults")
   local ok, err = pcall(readConfig, configPath)
   if not ok then
-    _G.oxvim = previous
+    _G.oxvim = previous or vim.deepcopy(require "oxvim.config.defaults")
     vim.schedule(function()
       vim.notify("Invalid OxVim configuration: " .. tostring(err), vim.log.levels.WARN)
     end)
@@ -64,28 +62,14 @@ end
 
 ---Apply mappings after plugin setup so user mappings take precedence.
 function M:apply()
-  log.setup()
-  local group = vim.api.nvim_create_augroup("oxvim.config", { clear = true })
-  if oxvim.reloadConfigOnSave then
-    vim.api.nvim_create_autocmd("BufWritePost", {
-      group = group,
-      pattern = self.configPath,
-      callback = function()
-        self:reload()
-      end,
-    })
-  end
-
+  require("oxvim.core.log").setup()
+  autocmds.loadDefaults()
+  autocmds.setup(self)
   keymaps.clear(mappings)
   keymaps.loadDefaults()
   keymaps.load(oxvim.keys)
   mappings = vim.deepcopy(oxvim.keys)
-  for _, entry in ipairs(oxvim.autocommands) do
-    local opts = vim.tbl_extend("force", entry[2], { group = group })
-    vim.api.nvim_create_autocmd(entry[1], opts)
-  end
-
-  require("oxvim.lsp.utils").setupFormatOnSave()
+  require("oxvim.core.theme").setup()
 end
 
 ---Reload user settings, plugin specs and the theme on the main loop.
@@ -93,9 +77,8 @@ function M:reload()
   vim.schedule(function()
     vim.api.nvim_exec_autocmds("User", { pattern = "OxvimPreReload" })
     if not self:load(self.configPath) then return end
-    self:apply()
     require("oxvim.pluginLoader").reload(nil, false)
-    require("oxvim.core.theme").setup()
+    self:apply()
     vim.api.nvim_exec_autocmds("User", { pattern = "OxvimPostReload" })
   end)
 end

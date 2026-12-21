@@ -16,27 +16,15 @@ _G.requireSafe = modules.requireSafe
 _G.reload = modules.reload
 
 function _G.getRuntimeDir()
-  local runtimeDir = (vim.env.OXVIM_RUNTIME_DIR or vim.env.NVIM_RUNTIME_DIR)
-  if not runtimeDir then
-    return vim.call("stdpath", "data")
-  end
-  return runtimeDir
+  return vim.env.OXVIM_RUNTIME_DIR or vim.env.NVIM_RUNTIME_DIR or vim.call("stdpath", "data")
 end
 
 function _G.getConfigDir()
-  local configDir = (vim.env.OXVIM_CONFIG_DIR or vim.env.NVIM_CONFIG_DIR)
-  if not configDir then
-    return vim.call("stdpath", "config")
-  end
-  return configDir
+  return vim.env.OXVIM_CONFIG_DIR or vim.env.NVIM_CONFIG_DIR or vim.call("stdpath", "config")
 end
 
 function _G.getCacheDir()
-  local cacheDir = (vim.env.OXVIM_CACHE_DIR or vim.env.NVIM_CACHE_DIR)
-  if not cacheDir then
-    return vim.call("stdpath", "cache")
-  end
-  return cacheDir
+  return vim.env.OXVIM_CACHE_DIR or vim.env.NVIM_CACHE_DIR or vim.call("stdpath", "cache")
 end
 
 function M:init(baseDir)
@@ -72,7 +60,6 @@ function M:init(baseDir)
   end
 
   require("oxvim.pluginLoader").init({
-    packageRoot = self.packDir,
     installPath = self.lazyInstallDir,
   })
 
@@ -91,7 +78,7 @@ end
 ---Fast-forward the configured upstream and refresh Neovim's module cache.
 function M:update()
   local base = getNeovimBaseDir()
-  require("oxvim.log").logger.info "Trying to update OxVim"
+  require("oxvim.core.log"):info "Trying to update OxVim"
   vim.api.nvim_exec_autocmds("User", { pattern = "OxvimPreUpdate" })
   vim.system({ "git", "pull", "--ff-only" }, { cwd = base, text = true },
     vim.schedule_wrap(function(result)

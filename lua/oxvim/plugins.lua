@@ -39,6 +39,12 @@ local corePlugins = {
     enabled = oxvim.builtin.terminal.active,
     cmd = { "ToggleTerm", "TermExec", "ToggleTermToggleAll", "ToggleTermSendCurrentLine",
       "ToggleTermSendVisualLines", "ToggleTermSendVisualSelection" },
+    init = function()
+      vim.api.nvim_create_user_command("Flterm", function()
+        vim.cmd("ToggleTerm direction=float")
+      end, {})
+    end,
+    keys = { { "<leader>ft", "<cmd>Flterm<CR>", desc = "Toggle floating terminal" } },
     opts = { direction = "float", float_opts = { border = "rounded" } },
   },
   {
@@ -134,8 +140,11 @@ local corePlugins = {
   },
   { "folke/lazydev.nvim",   ft = "lua",                opts = {} },
 
-  -- Completion sources register themselves in after/plugin.
-  "hrsh7th/nvim-cmp",
+  {
+    "hrsh7th/nvim-cmp",
+    dependencies = { "LuaSnip", "cmp-path", "cmp-buffer", "cmp-cmdline", "cmp_luasnip", "cmp-nvim-lsp" },
+    config = function() require("oxvim.core.cmp").setup() end,
+  },
   "hrsh7th/cmp-nvim-lsp",
   "hrsh7th/cmp-path",
   "hrsh7th/cmp-buffer",
@@ -177,10 +186,13 @@ local corePlugins = {
     end,
   },
 
-  "nvim-telescope/telescope.nvim",
+  {
+    "nvim-telescope/telescope.nvim",
+    dependencies = { "plenary.nvim", "project.nvim", "telescope-fzf-native.nvim" },
+    config = function() require("oxvim.core.telescope").setup() end,
+  },
   {
     "nvim-telescope/telescope-fzf-native.nvim",
-    dependencies = { "nvim-telescope/telescope.nvim" },
     cond = vim.fn.executable("cc") == 1,
     build = vim.fn.executable("make") == 1 and "make"
         or "mkdir -p build && cc -O3 -fPIC -std=gnu99 -shared src/fzf.c -o build/libfzf.so",
@@ -194,7 +206,12 @@ local corePlugins = {
       patterns = { ".git", "settings.gradle", "settings.gradle.kts", "pom.xml", "Makefile", "package.json" },
     },
   },
-  { "ThePrimeagen/harpoon",            branch = "harpoon2", dependencies = { "nvim-lua/plenary.nvim" } },
+  {
+    "ThePrimeagen/harpoon",
+    branch = "harpoon2",
+    dependencies = { "plenary.nvim" },
+    config = function() require("oxvim.core.harpoon").setup() end,
+  },
   {
     "nvim-tree/nvim-tree.lua",
     cmd = { "NvimTreeToggle", "NvimTreeFindFile", "NvimTreeOpen" },
@@ -269,31 +286,17 @@ local corePlugins = {
   "captbaritone/better-indent-support-for-php-with-html",
 }
 
-for index, spec in ipairs(corePlugins) do
-  local plugin = type(spec) == "string" and { spec } or spec
-  local name = plugin.name or vim.fs.basename(plugin[1])
-  local overrides = oxvim.builtin[name]
-  if overrides ~= nil then
-    if type(overrides) == "boolean" then overrides = { enabled = overrides } end
-    corePlugins[index] = vim.tbl_deep_extend("force", plugin, overrides)
-  end
-end
-
--- Without an optional snapshot, lazy.nvim manages revisions via its lockfile.
-local snapshotPath = joinPaths(getNeovimBaseDir(), "snapshots", "default.json")
-if vim.env.OXVIM_DEV_MODE or vim.env.NEOVIM_DEV_MODE or vim.fn.filereadable(snapshotPath) == 0 then
-  return corePlugins
-end
-
-local snapshot = vim.json.decode(table.concat(vim.fn.readfile(snapshotPath), "\n"))
+local snapshot = require("oxvim.pluginLoader").getSnapshot()
 for index, spec in ipairs(corePlugins) do
   local plugin = type(spec) == "string" and { spec } or spec
   local name = plugin.name or vim.fs.basename(plugin[1]):gsub("%.git$", "")
-  local revision = snapshot[name]
-  if revision and revision.commit then
-    plugin.commit = revision.commit
-    corePlugins[index] = plugin
-  end
+  local overrides = oxvim.builtin[name]
+  if type(overrides) == "boolean" then overrides = { enabled = overrides } end
+  if overrides then plugin = vim.tbl_deep_extend("force", plugin, overrides) end
+
+  local revision = snapshot[plugin.name or name]
+  if revision and revision.commit then plugin.commit = revision.commit end
+  corePlugins[index] = plugin
 end
 
 return corePlugins

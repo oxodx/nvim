@@ -75,7 +75,7 @@ Add lazy.nvim specs to `oxvim.plugins`, override core specs by name in `oxvim.bu
 
 [Editor defaults](lua/oxvim/config/settings.lua) include relative line numbers, mouse support, smart-case search, persistent undo and a guide at column 80. Wrapping is off by default. Undo files and ShaDa history live in the Neovim cache directory. Yanks flash briefly, and visible whitespace marks tabs (`»`), trailing spaces (`·`) and nonbreaking spaces (`␣`).
 
-[Indentation](after/plugin/indent.lua) uses two spaces even when a filetype plugin or EditorConfig requests another width. Makefiles keep literal tabs for recipes.
+[Indentation](lua/oxvim/core/autocmds.lua) uses two spaces even when a filetype plugin or EditorConfig requests another width. Makefiles keep literal tabs for recipes.
 
 Pause after a leader key to see WhichKey suggestions, or use `Space ?` to browse mappings. Keys below use Normal mode unless marked otherwise. `Space ff` means press Space, then `f` twice.
 
@@ -169,7 +169,7 @@ Gitsigns marks changes next to line numbers. Fugitive provides `:Git` for reposi
 
 ## Diagnostics and LSP
 
-[Diagnostics](lua/oxvim/diagnostics.lua) refresh when you leave Insert mode. Pause in Normal mode to see details in a floating window. `Space q` opens the current buffer’s diagnostics in the window’s **location list**. Use `Space k` for the next entry and `Space j` for the previous one.
+[Diagnostics](lua/oxvim/core/autocmds.lua) refresh when you leave Insert mode. Pause in Normal mode to see details in a floating window. `Space q` opens the current buffer’s diagnostics in the window’s **location list**. Use `Space k` for the next entry and `Space j` for the previous one.
 
 | Key | Action |
 | --- | --- |
@@ -186,7 +186,7 @@ Symbol and formatting shortcuts depend on the attached server. Format on save is
 
 ## Completion
 
-[nvim-cmp](after/plugin/completion.lua) suggests language server results, LuaSnip snippets, paths and buffer words. Friendly Snippets supplies templates and lazydev adds Lua module suggestions. Autopairs closes brackets and quotes. Completion also works in `:`, `/` and `?` prompts. Image filenames stay selectable without a file preview.
+[nvim-cmp](lua/oxvim/core/cmp.lua) suggests language server results, LuaSnip snippets, paths and buffer words. Friendly Snippets supplies templates and lazydev adds Lua module suggestions. Autopairs closes brackets and quotes. Completion also works in `:`, `/` and `?` prompts. Image filenames stay selectable without a file preview.
 
 | Insert mode | Action |
 | --- | --- |

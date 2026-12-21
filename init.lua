@@ -17,8 +17,6 @@ require("oxvim.bootstrap"):init(baseDir)
 local config = require "oxvim.config"
 config:load()
 
-local plugins = require "oxvim.plugins"
-require("oxvim.pluginLoader").load({ plugins, oxvim.plugins })
-
+require("oxvim.pluginLoader").load()
 config:apply()
-require("oxvim.core.theme").setup()
+require("oxvim.core.log"):debug("Starting OxVim")

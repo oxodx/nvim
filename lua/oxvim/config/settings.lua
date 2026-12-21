@@ -71,46 +71,6 @@ function M.loadDefaultOptions()
   vim.opt.shortmess:append "cI"
   vim.opt.whichwrap:append "<,>,[,],h,l"
   vim.opt.iskeyword:append "-"
-
-  local clipboardGroup = vim.api.nvim_create_augroup("hostClipboard", { clear = true })
-  if vim.fn.has("clipboard") == 0 then
-    -- Send yanks to the terminal without requesting clipboard reads on paste.
-    vim.opt.clipboard:remove("unnamedplus")
-    local copyToHost = require("vim.ui.clipboard.osc52").copy("+")
-    vim.api.nvim_create_autocmd("TextYankPost", {
-      group = clipboardGroup,
-      callback = function()
-        local event = vim.v.event
-        if event.operator == "y" and event.regname == "" and #vim.api.nvim_list_uis() > 0 then
-          local lines = vim.deepcopy(event.regcontents)
-          if event.regtype == "V" then table.insert(lines, "") end
-          copyToHost(lines)
-        end
-      end,
-    })
-  end
-
-  -- Highlight when yanking text
-  -- Try it with 'yap' in normal mode
-  -- See ':help vim.highlight.on_yank()'
-  vim.api.nvim_create_autocmd('TextYankPost', {
-    desc = 'Highlight when yanking text',
-    group = vim.api.nvim_create_augroup('highlight-yank', { clear = true }),
-    callback = function()
-      vim.highlight.on_yank()
-    end,
-  })
-
-  vim.api.nvim_create_autocmd("FileType", {
-    group = vim.api.nvim_create_augroup("oxvim.quickfix", { clear = true }),
-    pattern = "qf",
-    callback = function()
-      local info = vim.fn.getwininfo(vim.api.nvim_get_current_win())[1]
-      local n = info.loclist == 1 and #vim.fn.getloclist(0) or #vim.fn.getqflist()
-      local max = math.floor(vim.o.lines * 0.3)
-      vim.cmd.resize(math.max(3, math.min(n, max)))
-    end,
-  })
 end
 
 function M.loadDiagnostics()
