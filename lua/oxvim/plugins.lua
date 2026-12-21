@@ -47,7 +47,7 @@ local corePlugins = {
   "hrsh7th/cmp-buffer",
   "hrsh7th/cmp-cmdline",
   "saadparwaiz1/cmp_luasnip",
-  "rafamadriz/friendly-snippets",
+  { "rafamadriz/friendly-snippets", enabled = oxvim.builtin.luasnip.sources.friendlySnippets },
   {
     "L3MON4D3/LuaSnip",
     dependencies = { "rafamadriz/friendly-snippets" },

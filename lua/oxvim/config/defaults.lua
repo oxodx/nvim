@@ -16,7 +16,10 @@ return {
   keys = {},
   useIcons = true,
   icons = require("oxvim.icons"),
-  builtin = {},
+  builtin = {
+    luasnip = { sources = { friendlySnippets = true } },
+    bigfile = { active = true, config = { maxBytes = 2 * 1024 * 1024 } },
+  },
   plugins = {},
   lazy = {
     opts = {

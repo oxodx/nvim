@@ -91,7 +91,9 @@ vim.keymap.set("n", "<leader>y", "<Plug>OSCYankOperator")
 vim.keymap.set("v", "<leader>y", "<Plug>OSCYankVisual")
 
 -- Reload without exiting vim
-vim.keymap.set("n", "<leader>rl", "<cmd>source ~/.config/nvim/init.lua<cr>")
+vim.keymap.set("n", "<leader>rl", function()
+  require("oxvim.config"):reload()
+end, { desc = "Reload OxVim configuration" })
 
 vim.keymap.set("n", "<leader>u", vim.cmd.UndotreeToggle)
 

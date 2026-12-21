@@ -71,7 +71,7 @@ function pluginLoader.init(opts)
   initialized = true
 end
 
-function pluginLoader.reload(spec)
+function pluginLoader.reload(spec, clean)
   local config = require "lazy.core.config"
   local lazy = require "lazy"
   local previous = config.plugins
@@ -98,7 +98,7 @@ function pluginLoader.reload(spec)
     local old = previous[plugin.name]
     return old and old.dir == plugin.dir and not config.plugins[plugin.name]
   end, config.to_clean)
-  if #removed > 0 then
+  if clean ~= false and #removed > 0 then
     lazy.clean { wait = true, show = false, plugins = removed }
   end
   vim.api.nvim_exec_autocmds("User", { pattern = "LazyReload", modeline = false })

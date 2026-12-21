@@ -17,6 +17,9 @@ vim.treesitter.language.register("tsx", "typescriptreact")
 
 vim.api.nvim_create_autocmd("FileType", {
     callback = function(args)
+        local bigfile = oxvim.builtin.bigfile
+        local stat = bigfile.active and vim.uv.fs_stat(vim.api.nvim_buf_get_name(args.buf))
+        if stat and stat.size > bigfile.config.maxBytes then return end
         pcall(vim.treesitter.start, args.buf)
     end,
 })

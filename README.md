@@ -50,7 +50,7 @@ For native fuzzy matching, Telescope builds fzf with a C compiler and uses Make 
 
 ## OxVim settings
 
-Create `config.lua` alongside `init.lua` to override [the defaults](lua/oxvim/config/defaults.lua). For example, to enable a transparent background and format Lua files on save, use
+On first launch, OxVim copies [the example](utils/installer/config.example.lua) to `config.lua` alongside `init.lua` if the file is missing. Edit it to override [the defaults](lua/oxvim/config/defaults.lua). For example, to enable a transparent background and format Lua files on save, use
 
 ```lua
 oxvim.transparentWindow = true
@@ -59,11 +59,13 @@ oxvim.formatOnSave.pattern = "*.lua"
 oxvim.keys.n = { ["<leader>ol"] = "<cmd>OxvimLog<CR>" }
 ```
 
-Saving `config.lua` reloads the theme, formatting, custom keymaps and autocommands. Restart Neovim for leader, plugin or language server changes. Add lazy.nvim specs to `oxvim.plugins`, override core specs by name in `oxvim.builtin`, and set native LSP overrides by server name in `oxvim.lang`. Use `:OxvimLog` to open the log.
+Save `config.lua` or press `Space rl` to reload the theme, formatting, custom keymaps, autocommands and plugin list. Set `oxvim.reloadConfigOnSave = false` for manual reloading. The `OxvimPreReload` and `OxvimPostReload` User events run before and after a successful reload. Restart Neovim for leader changes, loaded plugin setup or language server changes.
+
+Add lazy.nvim specs to `oxvim.plugins`, override core specs by name in `oxvim.builtin`, and set native LSP overrides by server name in `oxvim.lang`. Use `:OxvimLog` to open the log.
 
 ## Editing
 
-[Editor defaults](lua/oxvim/options.lua) include relative line numbers, mouse support, smart-case search, persistent undo and a guide at column 80. Wrapped lines keep their indentation. Yanks flash briefly, and visible whitespace marks tabs (`»`), trailing spaces (`·`) and nonbreaking spaces (`␣`).
+[Editor defaults](lua/oxvim/config/settings.lua) include relative line numbers, mouse support, smart-case search, persistent undo and a guide at column 80. Wrapping is off by default. Undo files and ShaDa history live in the Neovim cache directory. Yanks flash briefly, and visible whitespace marks tabs (`»`), trailing spaces (`·`) and nonbreaking spaces (`␣`).
 
 [Indentation](after/plugin/indent.lua) uses two spaces even when a filetype plugin or EditorConfig requests another width. Makefiles keep literal tabs for recipes.
 
@@ -89,7 +91,7 @@ Pause after a leader key to see WhichKey suggestions, or use `Space ?` to browse
 | `af` / `if` (Visual or operator-pending) | Select the whole function or its body where Tree-sitter queries support it |
 | `Space th` / `Space tu` | Hide or show the enclosing function or class header |
 | `Ctrl-c` (Insert) | Return to Normal mode |
-| `Space rl` / `Space Space` | Source `init.lua` or the current file |
+| `Space rl` / `Space Space` | Reload OxVim settings or source the current file |
 | `Space qu` | Quit the current window with `:q` |
 
 ## Search and navigation
@@ -153,7 +155,7 @@ Gitsigns marks changes next to line numbers. Fugitive provides `:Git` for reposi
 
 ## Diagnostics and LSP
 
-[Diagnostics](lua/oxvim/diagnostics.lua) update while you type. Pause in Normal mode to see details in a floating window. `Space q` opens the current buffer’s diagnostics in the window’s **location list**. Use `Space k` for the next entry and `Space j` for the previous one.
+[Diagnostics](lua/oxvim/diagnostics.lua) refresh when you leave Insert mode. Pause in Normal mode to see details in a floating window. `Space q` opens the current buffer’s diagnostics in the window’s **location list**. Use `Space k` for the next entry and `Space j` for the previous one.
 
 | Key | Action |
 | --- | --- |
@@ -226,6 +228,8 @@ C3 uses `~/.local/c3/c3c` and `~/.local/c3/lib`. Adjust those paths in [plugin/l
 ---
 
 ## Credits
+
+OxVim is heavily inspired by [LunarVim](https://github.com/LunarVim/LunarVim), especially its bootstrap, plugin loader, configuration lifecycle and editor defaults.
 
 - [**tonybanters/nvim**](https://github.com/tonybanters/nvim)
 

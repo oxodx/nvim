@@ -7,18 +7,6 @@ vim.lsp.config('*', {
     end,
 })
 
-vim.diagnostic.config({
-    virtual_text  = true,
-    severity_sort = true,
-    float         = {
-        style  = 'minimal',
-        border = 'rounded',
-        source = 'if_many',
-        header = '',
-        prefix = '',
-    },
-})
-
 local orig = vim.lsp.util.open_floating_preview
 ---@diagnostic disable-next-line: duplicate-set-field
 function vim.lsp.util.open_floating_preview(contents, syntax, opts, ...)
