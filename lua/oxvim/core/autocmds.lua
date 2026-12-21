@@ -2,6 +2,7 @@ local M = {}
 
 function M.loadDefaults()
   local group = vim.api.nvim_create_augroup("oxvim.defaults", { clear = true })
+  require("oxvim.core.filetypes").setup(group)
   if vim.fn.has "clipboard" == 0 then
     -- Send yanks to the terminal without requesting clipboard reads on paste.
     vim.opt.clipboard:remove "unnamedplus"
