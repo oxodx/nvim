@@ -27,9 +27,18 @@ git clone https://github.com/oxodx/nvim.git ~/.config/nvim
 nvim
 ```
 
-On first launch, [the bootstrap](lua/config/lazy.lua) installs [folke/lazy.nvim](https://github.com/folke/lazy.nvim). It downloads the plugins in [pluginList.lua](lua/pluginList.lua) using the versions in [lazy-lock.json](lazy-lock.json).
+On first launch, [the bootstrap](lua/config/pluginLoader.lua) installs [folke/lazy.nvim](https://github.com/folke/lazy.nvim). It downloads the plugins in [plugins.lua](lua/config/plugins.lua) using the versions in [lazy-lock.json](lazy-lock.json).
 
 Open `:Lazy` to manage plugins. Use `:Lazy update` to update plugins and the lockfile, or `:Lazy restore` to return to the versions in the lockfile.
+
+| Command | Action |
+| --- | --- |
+| `:PluginsList` | List enabled plugins from `lua/config/plugins.lua` |
+| `:PluginsReload` | Reread the plugin list and install missing plugins |
+| `:PluginsInstall` | Install missing plugins using locked versions when available |
+| `:PluginsUpdate` | Update the listed plugins, leaving lazy.nvim itself alone |
+
+After editing the plugin list, run `:PluginsReload` to refresh it. Restart Neovim to apply changes to loaded plugins and their keymaps. Removed plugins stay on disk until you run `:Lazy clean`.
 
 Language servers and extra Tree-sitter parsers are separate installs. Run `:checkhealth vim.lsp` in a project to check the servers for that buffer.
 
@@ -66,7 +75,7 @@ Keys below use Normal mode unless marked otherwise. `Space ff` means press Space
 
 ### File sidebar
 
-Press `Space e` to load and toggle [nvim-tree](lua/pluginList.lua) on the left. Press `Space E` to open the sidebar and focus the current file, changing the tree root if needed. `Space cd` still opens the built-in netrw explorer (`:Ex`).
+Press `Space e` to load and toggle [nvim-tree](lua/config/plugins.lua) on the left. Press `Space E` to open the sidebar and focus the current file, changing the tree root if needed. `Space cd` still opens the built-in netrw explorer (`:Ex`).
 
 | Key in the sidebar | Action |
 | --- | --- |
