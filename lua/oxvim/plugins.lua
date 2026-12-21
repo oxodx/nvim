@@ -195,7 +195,7 @@ local corePlugins = {
     },
   },
 
-  -- Keep the local server settings in plugin/lsp.lua. Mason adds tools to PATH.
+  -- Keep the local server settings in lua/oxvim/lsp/init.lua. Mason adds tools to PATH.
   "neovim/nvim-lspconfig",
   { "mason-org/mason.nvim", opts = { PATH = "skip" } },
   {

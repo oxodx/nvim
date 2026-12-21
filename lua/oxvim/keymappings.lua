@@ -20,15 +20,16 @@ end
 
 local function compileAndRun()
   vim.cmd.write()
-  local exe = vim.fn.expand "%:.:r"
-  local src = vim.fn.expand "%:."
-  local default = vim.g.last_compile_cmd or string.format("gcc -Wall -o %s %s", exe, src)
+  local exe = vim.fn.expand("%:.:r")
+  local src = vim.fn.expand("%:.")
+  local default = vim.g.last_compile_cmd
+    or string.format("gcc -Wall -o %s %s", exe, src)
 
-  local cmd = vim.fn.input {
+  local cmd = vim.fn.input({
     prompt = "Compile: ",
     default = default,
     cancelreturn = vim.NIL,
-  }
+  })
   if cmd == vim.NIL or cmd == "" then
     return
   end
@@ -46,11 +47,11 @@ local function compileAndRun()
   end
 
   local runDefault = vim.g.last_run_cmd or ("./" .. exe)
-  local run = vim.fn.input {
+  local run = vim.fn.input({
     prompt = "Run: ",
     default = runDefault,
     cancelreturn = vim.NIL,
-  }
+  })
   if run == vim.NIL or run == "" then
     return
   end
@@ -79,7 +80,22 @@ local defaults = {
     ["N"] = "Nzzzv",
     ["Q"] = "<nop>",
     ["<leader>cd"] = vim.cmd.Ex,
-    ["<leader>q"] = { vim.diagnostic.setloclist, { desc = "Buffer diagnostics" } },
+    ["<leader>q"] = {
+      vim.diagnostic.setloclist,
+      { desc = "Buffer diagnostics" },
+    },
+    ["<leader>dg"] = {
+      function()
+        require("oxvim.core.docGen").generateDoc()
+      end,
+      { desc = "Generate documentation" },
+    },
+    ["<leader>qq"] = {
+      function()
+        require("oxvim.core.quickFormat")()
+      end,
+      { desc = "Split arguments across lines" },
+    },
     ["<leader>qu"] = "<cmd>quit<CR>",
     ["<leader>d"] = [["_d]],
     ["<leader>k"] = "<cmd>lnext<CR>zz",
@@ -142,9 +158,10 @@ local defaults = {
   },
 }
 
-if vim.fn.has "mac" == 1 then
-  for _, arrow in ipairs { "Up", "Down", "Left", "Right" } do
-    defaults.normalMode["<A-" .. arrow .. ">"] = defaults.normalMode["<C-" .. arrow .. ">"]
+if vim.fn.has("mac") == 1 then
+  for _, arrow in ipairs({ "Up", "Down", "Left", "Right" }) do
+    defaults.normalMode["<A-" .. arrow .. ">"] =
+      defaults.normalMode["<C-" .. arrow .. ">"]
   end
 end
 

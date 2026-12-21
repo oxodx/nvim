@@ -202,7 +202,7 @@ Symbol and formatting shortcuts depend on the attached server. Format on save is
 
 ## Language servers
 
-[plugin/lsp.lua](plugin/lsp.lua) uses Neovim’s native LSP configuration with nvim-lspconfig. Use `:LspInstall lua_ls` to install a server through Mason. Use `:LspSettings lua_ls` for global JSON settings or `:LspSettings local lua_ls` for project settings in `.nlsp-settings/`. Replace `lua_ls` with `buffer` to choose an attached server.
+[lua/oxvim/lsp/init.lua](lua/oxvim/lsp/init.lua) uses Neovim’s native LSP configuration with nvim-lspconfig. Use `:LspInstall lua_ls` to install a server through Mason. Use `:LspSettings lua_ls` for global JSON settings or `:LspSettings local lua_ls` for project settings in `.nlsp-settings/`. Replace `lua_ls` with `buffer` to choose an attached server.
 
 You can also install tools on your `PATH`. For example, these npm packages cover the web servers and PHP.
 
@@ -237,7 +237,7 @@ Run `:lua print(vim.fn.stdpath("data"))` to find Neovim’s data directory. On L
 
 [The JVM config](lua/oxvim/jvm.lua) uses a separate JDT LS workspace per project. For Gradle completion it reads the wrapper version, looks for cached Gradle API jars and falls back to `GRADLE_HOME/lib`. Without a wrapper version it looks for Gradle 9.1.0. Adjust the JVM paths there if your tools live elsewhere.
 
-C3 uses `~/.local/c3/c3c` and `~/.local/c3/lib`. Adjust those paths in [plugin/lsp.lua](plugin/lsp.lua) if needed.
+C3 uses `~/.local/c3/c3c` and `~/.local/c3/lib`. Adjust those paths in [lua/oxvim/lsp/init.lua](lua/oxvim/lsp/init.lua) if needed.
 
 ---
 

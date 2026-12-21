@@ -17,6 +17,13 @@ bootstrap:init(baseDir)
 
 config:load()
 require("oxvim.pluginLoader").load()
+
+-- Register built-ins once, before applying user mappings.
+require("oxvim.core.commands")
+require("oxvim.lsp")
+require("oxvim.core.treesitter")
+require("oxvim.core.context")
+
 config:apply()
 
 require("oxvim.core.log"):debug("Starting OxVim")
