@@ -40,7 +40,7 @@ end
 require("lazy").setup(require("oxvim.plugins"), {
   root = plugins,
   lockfile = join(config, "lazy-lock.json"),
-  install = { colorscheme = { "tokyonight-night" } },
+  install = { colorscheme = { "habamax" } },
   ui = { border = "rounded" },
   performance = { rtp = { reset = false } },
 })

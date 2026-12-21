@@ -1,24 +1,11 @@
 return {
-  -- The workbench: Tokyo Night, editor tabs, breadcrumbs, and a left Explorer.
   {
-    "folke/tokyonight.nvim",
+    "Mofiqul/vscode.nvim",
     priority = 1000,
-    opts = {
-      style = "night",
-      styles = {
-        keywords = { italic = true },
-        sidebars = "dark",
-        floats = "dark",
-      },
-      on_highlights = function(hl, colors)
-        hl.IblScope = { fg = colors.dark5 }
-        hl["@constructor"] = { fg = colors.blue1 }
-        hl["@tag.delimiter"] = { fg = colors.dark5 }
-      end,
-    },
+    opts = { style = "dark", italic_comments = false },
     config = function(_, opts)
-      require("tokyonight").setup(opts)
-      vim.cmd.colorscheme("tokyonight-night")
+      require("vscode").setup(opts)
+      vim.cmd.colorscheme("vscode")
     end,
   },
   { "b0o/schemastore.nvim", lazy = true },
