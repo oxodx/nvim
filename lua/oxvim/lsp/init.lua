@@ -120,28 +120,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end
 
     if
-      oxvim.builtin.breadcrumbs.active
-      and client:supports_method("textDocument/documentSymbol")
+      client:supports_method("textDocument/documentSymbol")
       and not vim.b[buf].navic_client_id
     then
       require("nvim-navic").attach(client, buf)
-    end
-    if
-      not oxvim.builtin.illuminate.active
-      and client:supports_method("textDocument/documentHighlight")
-    then
-      local highlightAugroup =
-        vim.api.nvim_create_augroup("my.lsp.highlight", { clear = false })
-      vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
-        buffer = buf,
-        group = highlightAugroup,
-        callback = vim.lsp.buf.document_highlight,
-      })
-      vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
-        buffer = buf,
-        group = highlightAugroup,
-        callback = vim.lsp.buf.clear_references,
-      })
     end
   end,
 })
@@ -389,10 +371,7 @@ vim.filetype.add({
   },
 })
 
-for name, overrides in pairs(oxvim.lang) do
-  vim.lsp.config(name, overrides)
-  vim.lsp.enable(name)
-end
+require("oxvim.lsp.format")
 
 -- Use nvim-lspconfig defaults for servers without local overrides.
 vim.lsp.enable({

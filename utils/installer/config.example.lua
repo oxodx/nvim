@@ -1,6 +1,0 @@
--- Personal OxVim settings. See lua/oxvim/config/defaults.lua for all options.
--- oxvim.leader = "space"
--- oxvim.colorscheme = "tokyonight"
--- oxvim.transparentWindow = true
--- oxvim.formatOnSave.enabled = true
--- oxvim.keys.n = { ["<leader>ol"] = "<cmd>OxvimLog<CR>" }

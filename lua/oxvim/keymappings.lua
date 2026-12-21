@@ -1,15 +1,3 @@
-local M = {}
-
-local modeAdapters = {
-  insertMode = "i",
-  normalMode = "n",
-  termMode = "t",
-  visualMode = "v",
-  visualBlockMode = "x",
-  commandMode = "c",
-  operatorPendingMode = "o",
-}
-
 local function toggleQuickfix()
   if vim.fn.getqflist({ winid = 0 }).winid ~= 0 then
     vim.cmd.cclose()
@@ -61,8 +49,8 @@ local function compileAndRun()
   vim.cmd.startinsert()
 end
 
-local defaults = {
-  insertMode = {
+local mappings = {
+  i = {
     ["<C-c>"] = "<Esc>",
     ["<A-j>"] = "<Esc>:m .+1<CR>==gi",
     ["<A-k>"] = "<Esc>:m .-2<CR>==gi",
@@ -71,7 +59,7 @@ local defaults = {
     ["<A-Left>"] = "<C-\\><C-N><C-w>h",
     ["<A-Right>"] = "<C-\\><C-N><C-w>l",
   },
-  normalMode = {
+  n = {
     ["<Esc>"] = "<cmd>nohlsearch<CR>",
     ["J"] = "mzJ`z",
     ["<C-d>"] = "<C-d>zz",
@@ -108,26 +96,10 @@ local defaults = {
     ["<leader>s"] = [[:s/\<<C-r><C-w>\>//gI<Left><Left><Left>]],
     ["<leader>x"] = "<cmd>!chmod +x %<CR>",
     ["<leader>y"] = "<Plug>OSCYankOperator",
-    ["<leader>rl"] = {
-      "<cmd>OxvimReload<CR>",
-      { desc = "Reload OxVim configuration" },
-    },
-    ["<leader>or"] = {
-      "<cmd>OxvimReload<CR>",
-      { desc = "Reload configuration" },
-    },
-    ["<leader>oo"] = { "<cmd>Oxvim<CR>", { desc = "Open command center" } },
-    ["<leader>ot"] = { "<cmd>OxvimTheme<CR>", { desc = "Choose theme" } },
-    ["<leader>oc"] = { "<cmd>OxvimConfig<CR>", { desc = "Edit configuration" } },
-    ["<leader>oi"] = { "<cmd>OxvimInfo<CR>", { desc = "Show OxVim info" } },
-    ["<leader>of"] = {
-      "<cmd>OxvimToggleFormatOnSave<CR>",
-      { desc = "Toggle format on save" },
-    },
+
     ["<leader>u"] = "<cmd>UndotreeToggle<CR>",
     ["<leader>li"] = "<cmd>checkhealth vim.lsp<CR>",
     ["<leader>mm"] = "<cmd>make<CR>",
-    ["<leader><leader>"] = "<cmd>source<CR>",
     ["<C-h>"] = "<C-w>h",
     ["<C-j>"] = "<C-w>j",
     ["<C-k>"] = "<C-w>k",
@@ -142,14 +114,14 @@ local defaults = {
     ["[q"] = "<cmd>cprev<CR>zz",
     ["<C-q>"] = { toggleQuickfix, { desc = "Toggle quickfix" } },
   },
-  termMode = {
+  t = {
     ["<Esc><Esc>"] = { "<C-\\><C-n>", { desc = "Exit terminal mode" } },
     ["<C-h>"] = "<C-\\><C-N><C-w>h",
     ["<C-j>"] = "<C-\\><C-N><C-w>j",
     ["<C-k>"] = "<C-\\><C-N><C-w>k",
     ["<C-l>"] = "<C-\\><C-N><C-w>l",
   },
-  visualMode = {
+  v = {
     ["<"] = "<gv",
     [">"] = ">gv",
     ["J"] = ":m '>+1<CR>gv=gv",
@@ -157,12 +129,12 @@ local defaults = {
     ["<leader>d"] = [["_d]],
     ["<leader>y"] = "<Plug>OSCYankVisual",
   },
-  visualBlockMode = {
+  x = {
     ["<leader>p"] = [["_dP]],
     ["<A-j>"] = ":m '>+1<CR>gv=gv",
     ["<A-k>"] = ":m '<-2<CR>gv=gv",
   },
-  commandMode = {
+  c = {
     ["<C-j>"] = { [[pumvisible() ? "\<C-n>" : "\<C-j>"]], { expr = true } },
     ["<C-k>"] = { [[pumvisible() ? "\<C-p>" : "\<C-k>"]], { expr = true } },
   },
@@ -170,59 +142,17 @@ local defaults = {
 
 if vim.fn.has("mac") == 1 then
   for _, arrow in ipairs({ "Up", "Down", "Left", "Right" }) do
-    defaults.normalMode["<A-" .. arrow .. ">"] =
-      defaults.normalMode["<C-" .. arrow .. ">"]
+    mappings.n["<A-" .. arrow .. ">"] = mappings.n["<C-" .. arrow .. ">"]
   end
 end
 
-function M.getDefaults()
-  return vim.deepcopy(defaults)
-end
-
-function M.setKeymaps(mode, key, value)
-  mode = modeAdapters[mode] or mode
-  local opts = { silent = true }
-  if type(value) == "table" then
-    opts = vim.tbl_extend("force", opts, value[2] or {})
-    value = value[1]
-  end
-  if value then
-    vim.keymap.set(mode, key, value, opts)
-  else
-    pcall(vim.keymap.del, mode, key, { buffer = opts.buffer })
-  end
-end
-
-function M.loadMode(mode, keymaps)
-  for key, value in pairs(keymaps) do
-    M.setKeymaps(mode, key, value)
-  end
-end
-
-function M.load(keymaps)
-  for mode, mappings in pairs(keymaps or {}) do
-    M.loadMode(mode, mappings)
-  end
-end
-
-function M.clear(keymaps)
-  for mode, mappings in pairs(keymaps) do
-    for key in pairs(mappings) do
-      M.setKeymaps(mode, key, false)
+for _, mode in ipairs({ "n", "i", "t", "v", "x", "c" }) do
+  for lhs, rhs in pairs(mappings[mode]) do
+    local opts = { silent = true }
+    if type(rhs) == "table" then
+      opts = vim.tbl_extend("force", opts, rhs[2])
+      rhs = rhs[1]
     end
+    vim.keymap.set(mode, lhs, rhs, opts)
   end
 end
-
-function M.loadDefaults()
-  M.load(defaults)
-end
-
-function M.emptyKeys()
-  local keys = {}
-  for mode in pairs(modeAdapters) do
-    keys[mode] = {}
-  end
-  return keys
-end
-
-return M

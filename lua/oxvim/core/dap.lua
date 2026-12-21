@@ -1,11 +1,7 @@
 local M = {}
 
-function M.config()
-  return { active = true, options = { ui = {} } }
-end
-
-function M.setup(_, opts)
-  require("dapui").setup(opts.ui)
+function M.setup()
+  require("dapui").setup({})
   if vim.fn.executable("gdb") == 1 then
     local dap = require("dap")
     dap.adapters.gdb =

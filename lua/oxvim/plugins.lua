@@ -1,37 +1,53 @@
-local corePlugins = {
-  { "folke/lazy.nvim", tag = "stable" },
-  { "folke/tokyonight.nvim", priority = 1000 },
-  { "lunarvim/lunar.nvim", lazy = oxvim.colorscheme ~= "lunar" },
+return {
+  -- The workbench: Tokyo Night, editor tabs, breadcrumbs, and a left Explorer.
   {
-    "lunarvim/onedarker.nvim",
-    branch = "freeze",
-    lazy = oxvim.colorscheme ~= "onedarker",
+    "folke/tokyonight.nvim",
+    priority = 1000,
+    opts = {
+      style = "night",
+      styles = {
+        keywords = { italic = true },
+        sidebars = "dark",
+        floats = "dark",
+      },
+      on_highlights = function(hl, colors)
+        hl.IblScope = { fg = colors.dark5 }
+        hl["@constructor"] = { fg = colors.blue1 }
+        hl["@tag.delimiter"] = { fg = colors.dark5 }
+      end,
+    },
+    config = function(_, opts)
+      require("tokyonight").setup(opts)
+      vim.cmd.colorscheme("tokyonight-night")
+    end,
   },
   { "b0o/schemastore.nvim", lazy = true },
   {
     "SmiteshP/nvim-navic",
-    enabled = oxvim.builtin.breadcrumbs.active,
-    opts = oxvim.builtin.breadcrumbs.options,
+    opts = { highlight = true, icons = require("oxvim.icons").kind },
   },
   {
     "akinsho/bufferline.nvim",
     branch = "main",
-    event = oxvim.builtin.bufferline.event,
-    enabled = oxvim.builtin.bufferline.active,
-    opts = oxvim.builtin.bufferline.options,
-  },
-  {
-    "goolord/alpha-nvim",
-    cmd = "Alpha",
-    event = oxvim.builtin.alpha.event,
-    enabled = oxvim.builtin.alpha.active and #vim.api.nvim_list_uis() > 0,
-    opts = oxvim.builtin.alpha.options,
-    config = require("oxvim.core.alpha").setup,
+    event = "VimEnter",
+    dependencies = { "nvim-tree/nvim-web-devicons" },
+    opts = {
+      options = {
+        diagnostics = "nvim_lsp",
+        offsets = {
+          {
+            filetype = "NvimTree",
+            text = "EXPLORER",
+            text_align = "left",
+            separator = true,
+          },
+        },
+      },
+    },
   },
   {
     "akinsho/toggleterm.nvim",
     branch = "main",
-    enabled = oxvim.builtin.terminal.active,
     cmd = {
       "ToggleTerm",
       "TermExec",
@@ -40,17 +56,11 @@ local corePlugins = {
       "ToggleTermSendVisualLines",
       "ToggleTermSendVisualSelection",
     },
-    init = function()
-      vim.api.nvim_create_user_command("Flterm", function()
-        vim.cmd("ToggleTerm direction=float")
-      end, {})
-    end,
-    keys = require("oxvim.core.terminal").keys(oxvim.builtin.terminal),
-    opts = oxvim.builtin.terminal.options,
+    keys = require("oxvim.core.terminal").keys,
+    opts = { direction = "float", float_opts = { border = "rounded" } },
   },
   {
     "mfussenegger/nvim-dap",
-    enabled = oxvim.builtin.dap.active,
     dependencies = {
       "mason-lspconfig.nvim",
       { "rcarriga/nvim-dap-ui", dependencies = { "nvim-neotest/nvim-nio" } },
@@ -92,45 +102,41 @@ local corePlugins = {
         desc = "Toggle debugger UI",
       },
     },
-    opts = oxvim.builtin.dap.options,
     config = require("oxvim.core.dap").setup,
   },
   {
     "RRethy/vim-illuminate",
-    enabled = oxvim.builtin.illuminate.active,
-    event = oxvim.builtin.illuminate.event,
+    event = { "BufReadPost", "BufNewFile" },
     config = function()
-      require("illuminate").configure(oxvim.builtin.illuminate.options)
+      require("illuminate").configure({ delay = 100 })
     end,
   },
   {
     "lukas-reineke/indent-blankline.nvim",
     main = "ibl",
-    enabled = oxvim.builtin.indentlines.active,
-    event = oxvim.builtin.indentlines.event,
-    opts = oxvim.builtin.indentlines.options,
+    event = { "BufReadPost", "BufNewFile" },
+    opts = require("oxvim.core.indentlines"),
   },
   {
     "lunarvim/bigfile.nvim",
-    enabled = oxvim.builtin.bigfile.active,
-    event = oxvim.builtin.bigfile.event,
+    event = { "FileReadPre", "BufReadPre" },
     opts = {
-      filesize = oxvim.builtin.bigfile.config.maxBytes / (1024 * 1024),
+      filesize = 2,
       features = { "illuminate", "lsp", "treesitter", "syntax" },
     },
   },
-  "nvim-lua/plenary.nvim",
-  "nvim-tree/nvim-web-devicons",
-  { "Tastyep/structlog.nvim", lazy = true },
   {
     "nvim-lualine/lualine.nvim",
-    enabled = oxvim.builtin.lualine.active,
-    opts = oxvim.builtin.lualine.options,
+    dependencies = { "nvim-tree/nvim-web-devicons", "SmiteshP/nvim-navic" },
+    opts = {
+      options = { globalstatus = true },
+      sections = { lualine_c = { "filename", "navic" } },
+    },
   },
   { "brenoprata10/nvim-highlight-colors", opts = {} },
   {
     "folke/which-key.nvim",
-    event = oxvim.builtin.whichKey.event,
+    event = "VeryLazy",
     cmd = "WhichKey",
     keys = {
       {
@@ -141,8 +147,17 @@ local corePlugins = {
         desc = "Show keymaps",
       },
     },
-    enabled = oxvim.builtin.whichKey.active,
-    opts = oxvim.builtin.whichKey.options,
+    opts = {
+      preset = "classic",
+      win = { border = "single", padding = { 2, 2 }, wo = { winblend = 0 } },
+      sort = { "local", "order", "group", "alphanum", "mod", "lower", "icase" },
+      expand = 1,
+      spec = {
+        { "<leader>f", group = "Find" },
+        { "<leader>g", group = "Git" },
+        { "<leader>l", group = "Language tools" },
+      },
+    },
   },
 
   -- Keep the local server settings in lua/oxvim/lsp/init.lua. Mason adds tools to PATH.
@@ -186,7 +201,7 @@ local corePlugins = {
   "saadparwaiz1/cmp_luasnip",
   {
     "rafamadriz/friendly-snippets",
-    enabled = oxvim.builtin.luasnip.sources.friendlySnippets,
+    lazy = true,
   },
   {
     "L3MON4D3/LuaSnip",
@@ -194,7 +209,7 @@ local corePlugins = {
     config = function()
       local vscode = require("luasnip.loaders.from_vscode")
       vscode.lazy_load()
-      local snippets = joinPaths(getConfigDir(), "snippets")
+      local snippets = vim.fs.joinpath(vim.fn.stdpath("config"), "snippets")
       if vim.fn.isdirectory(snippets) == 1 then
         vscode.lazy_load({ paths = { snippets } })
       end
@@ -204,9 +219,7 @@ local corePlugins = {
   },
   {
     "windwp/nvim-autopairs",
-    event = oxvim.builtin.autopairs.event,
-    enabled = oxvim.builtin.autopairs.active,
-    opts = oxvim.builtin.autopairs.options,
+    event = "InsertEnter",
     config = require("oxvim.core.autopairs").setup,
   },
   { "nvim-treesitter/nvim-treesitter", branch = "main", lazy = false },
@@ -271,7 +284,7 @@ local corePlugins = {
   },
   {
     "nvim-tree/nvim-tree.lua",
-    event = oxvim.builtin.nvimtree.event,
+    dependencies = { "nvim-tree/nvim-web-devicons" },
     cmd = { "NvimTreeToggle", "NvimTreeFindFile", "NvimTreeOpen" },
     keys = {
       { "<leader>e", "<cmd>NvimTreeToggle<CR>", desc = "Toggle file tree" },
@@ -281,8 +294,7 @@ local corePlugins = {
         desc = "Reveal current file in tree",
       },
     },
-    enabled = oxvim.builtin.nvimtree.active,
-    opts = oxvim.builtin.nvimtree.options,
+    opts = { hijack_netrw = false, view = { width = 30 } },
   },
   {
     "tamago324/lir.nvim",
@@ -295,8 +307,7 @@ local corePlugins = {
         desc = "Browse directory",
       },
     },
-    enabled = oxvim.builtin.lir.active,
-    opts = oxvim.builtin.lir.options,
+    dependencies = { "nvim-tree/nvim-web-devicons" },
     config = require("oxvim.core.lir").setup,
   },
 
@@ -324,24 +335,3 @@ local corePlugins = {
   "ojroques/vim-oscyank",
   "captbaritone/better-indent-support-for-php-with-html",
 }
-
-local snapshot = require("oxvim.pluginLoader").getSnapshot()
-for index, spec in ipairs(corePlugins) do
-  local plugin = type(spec) == "string" and { spec } or spec
-  local name = plugin.name or vim.fs.basename(plugin[1]):gsub("%.git$", "")
-  local overrides = oxvim.builtin[name]
-  if type(overrides) == "boolean" then
-    overrides = { enabled = overrides }
-  end
-  if overrides then
-    plugin = vim.tbl_deep_extend("force", plugin, overrides)
-  end
-
-  local revision = snapshot[plugin.name or name]
-  if revision and revision.commit then
-    plugin.commit = revision.commit
-  end
-  corePlugins[index] = plugin
-end
-
-return corePlugins

@@ -1,13 +1,9 @@
 local M = {}
 
-function M.config()
-  return { active = true, options = {} }
-end
-
-function M.setup(_, opts)
+function M.setup()
   local actions = require("lir.actions")
-  require("lir").setup(vim.tbl_deep_extend("force", {
-    devicons = { enable = oxvim.useIcons },
+  require("lir").setup({
+    devicons = { enable = true },
     mappings = {
       ["<CR>"] = actions.edit,
       l = actions.edit,
@@ -20,7 +16,7 @@ function M.setup(_, opts)
       K = actions.mkdir,
       R = actions.rename,
     },
-  }, opts))
+  })
 end
 
 return M

@@ -1,11 +1,7 @@
 local M = {}
 
-function M.config()
-  return { active = true, event = "InsertEnter", options = {} }
-end
-
-function M.setup(_, opts)
-  require("nvim-autopairs").setup(opts)
+function M.setup()
+  require("nvim-autopairs").setup({})
   require("cmp").event:on(
     "confirm_done",
     require("nvim-autopairs.completion.cmp").on_confirm_done()

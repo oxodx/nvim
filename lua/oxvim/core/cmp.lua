@@ -1,11 +1,12 @@
 local M = {}
 
 function M.setup()
-  local cmp = require "cmp"
-  local snippets = require "luasnip"
+  local cmp = require("cmp")
+  local snippets = require("luasnip")
+  local kinds = require("oxvim.icons").kind
 
   -- Keep image paths selectable without opening the files for a text preview.
-  local path = require "cmp_path"
+  local path = require("cmp_path")
   local resolve = path.resolve
   local images = {
     png = true,
@@ -23,7 +24,7 @@ function M.setup()
     jxl = true,
   }
   function path:resolve(item, callback)
-    local ext = item.label:lower():match "%.(%w+)$"
+    local ext = item.label:lower():match("%.(%w+)$")
     if images[ext] then
       return callback(item)
     end
@@ -31,20 +32,20 @@ function M.setup()
   end
 
   -- Filter only the documentation popup, leaving completion edits untouched.
-  local entry = require "cmp.entry"
+  local entry = require("cmp.entry")
   local documentation = entry.get_documentation
   function entry:get_documentation()
     local lines = {}
     local fenced = false
     for _, line in ipairs(documentation(self)) do
-      if line:match "^%s*```" then
+      if line:match("^%s*```") then
         fenced = not fenced
       elseif not fenced then
         local clean = line
           :gsub("!%[([^%]]*)%]%b()", "%1")
           :gsub("!%[([^%]]*)%]%b[]", "%1")
           :gsub("<[Ii][Mm][Gg]%s[^>]*>", "")
-        if clean ~= line and not clean:find "%S" then
+        if clean ~= line and not clean:find("%S") then
           clean = nil
         end
         line = clean
@@ -56,7 +57,7 @@ function M.setup()
     return lines
   end
 
-  cmp.setup {
+  cmp.setup({
     snippet = {
       expand = function(args)
         snippets.lsp_expand(args.body)
@@ -70,26 +71,27 @@ function M.setup()
     window = { documentation = cmp.config.window.bordered() },
     formatting = {
       format = function(_, item)
-        if oxvim.useIcons and oxvim.icons.kind[item.kind] then
-          item.kind = oxvim.icons.kind[item.kind] .. " " .. item.kind
+        if kinds[item.kind] then
+          item.kind = kinds[item.kind] .. " " .. item.kind
         end
         local maxMenuWidth = 40
         if item.menu and vim.fn.strchars(item.menu) > maxMenuWidth then
-          item.menu = vim.fn.strcharpart(item.menu, 0, maxMenuWidth - 1) .. "..."
+          item.menu = vim.fn.strcharpart(item.menu, 0, maxMenuWidth - 1)
+            .. "..."
         end
         return item
       end,
     },
-    mapping = cmp.mapping.preset.insert {
-      ["<CR>"] = cmp.mapping.confirm { select = false },
+    mapping = cmp.mapping.preset.insert({
+      ["<CR>"] = cmp.mapping.confirm({ select = false }),
       ["<C-e>"] = cmp.mapping.abort(),
       ["<C-Space>"] = cmp.mapping.complete(),
-      ["<C-n>"] = cmp.mapping.select_next_item {
+      ["<C-n>"] = cmp.mapping.select_next_item({
         behavior = cmp.SelectBehavior.Select,
-      },
-      ["<C-p>"] = cmp.mapping.select_prev_item {
+      }),
+      ["<C-p>"] = cmp.mapping.select_prev_item({
         behavior = cmp.SelectBehavior.Select,
-      },
+      }),
       ["<C-f>"] = cmp.mapping.scroll_docs(4),
       ["<C-u>"] = cmp.mapping.scroll_docs(-4),
       ["<Tab>"] = cmp.mapping(function(fallback)
@@ -110,7 +112,7 @@ function M.setup()
           fallback()
         end
       end, { "i", "s" }),
-    },
+    }),
     sources = {
       { name = "lazydev", group_index = 0 },
       { name = "nvim_lsp" },
@@ -122,7 +124,7 @@ function M.setup()
       { name = "vim-dadbot-completion" },
       { name = "cmp-tw2css" },
     },
-  }
+  })
 
   cmp.setup.cmdline({ "/", "?" }, {
     mapping = cmp.mapping.preset.cmdline(),
@@ -130,7 +132,10 @@ function M.setup()
   })
   cmp.setup.cmdline(":", {
     mapping = cmp.mapping.preset.cmdline(),
-    sources = cmp.config.sources({ { name = "path" } }, { { name = "cmdline" } }),
+    sources = cmp.config.sources(
+      { { name = "path" } },
+      { { name = "cmdline" } }
+    ),
   })
 end
 
