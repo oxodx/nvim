@@ -1,30 +1,32 @@
 local M = {}
 
-if vim.fn.has "nvim-0.12" ~= 1 then
-  vim.notify("Please upgrade your Neovim base installation. This installation requires v0.12+", vim.log.levels.WARN)
-  vim.wait(5000, function()
-    ---@diagnostic disable-next-line: redundant-return-value
-    return false
-  end)
-  vim.cmd("cquit")
+if vim.fn.has("nvim-0.12") == 0 then
+  vim.notify(
+    "Please upgrade your Neovim base installation. This installation requires v0.12+",
+    vim.log.levels.WARN
+  )
+  vim.wait(5000)
+  vim.cmd.cquit()
 end
 
-local modules = require "oxvim.utils.modules"
+local modules = require("oxvim.utils.modules")
 _G.joinPaths = vim.fs.joinpath
 _G.requireClean = modules.requireClean
 _G.requireSafe = modules.requireSafe
 _G.reload = modules.reload
 
+local function resolveDir(kind, fallback)
+  return vim.env["OXVIM_" .. kind .. "_DIR"] or vim.call("stdpath", fallback)
+end
+
 function _G.getRuntimeDir()
-  return vim.env.OXVIM_RUNTIME_DIR or vim.env.NVIM_RUNTIME_DIR or vim.call("stdpath", "data")
+  return resolveDir("RUNTIME", "data")
 end
-
 function _G.getConfigDir()
-  return vim.env.OXVIM_CONFIG_DIR or vim.env.NVIM_CONFIG_DIR or vim.call("stdpath", "config")
+  return resolveDir("CONFIG", "config")
 end
-
 function _G.getCacheDir()
-  return vim.env.OXVIM_CACHE_DIR or vim.env.NVIM_CACHE_DIR or vim.call("stdpath", "cache")
+  return resolveDir("CACHE", "cache")
 end
 
 function M:init(baseDir)
@@ -45,19 +47,7 @@ function M:init(baseDir)
     return baseDir
   end
 
-  if (vim.env.OXVIM_RUNTIME_DIR or vim.env.NVIM_RUNTIME_DIR) then
-    vim.opt.rtp:remove(joinPaths(vim.call("stdpath", "data"), "site"))
-    vim.opt.rtp:remove(joinPaths(vim.call("stdpath", "data"), "site", "after"))
-    vim.opt.rtp:append(joinPaths(self.runtimeDir, "site"))
-    vim.opt.rtp:append(joinPaths(self.runtimeDir, "site", "after"))
-    if vim.call("stdpath", "config") ~= baseDir then
-      vim.opt.rtp:remove(vim.call("stdpath", "config"))
-      vim.opt.rtp:remove(joinPaths(vim.call("stdpath", "config"), "after"))
-    end
-    vim.opt.rtp:prepend(self.configDir)
-    vim.opt.rtp:append(joinPaths(self.configDir, "after"))
-    vim.opt.packpath = vim.opt.rtp:get()
-  end
+  M:setupRuntimePaths(baseDir)
 
   require("oxvim.pluginLoader").init({
     installPath = self.lazyInstallDir,
@@ -65,31 +55,69 @@ function M:init(baseDir)
 
   require("oxvim.config"):init()
 
-  -- Make Mason tools available before the LSP configs resolve executables.
   local masonBin = joinPaths(vim.fn.stdpath("data"), "mason", "bin")
-  local sep = vim.fn.has "win32" == 1 and ";" or ":"
-  if not vim.tbl_contains(vim.split(vim.env.PATH, sep, { plain = true }), masonBin) then
+  local sep = vim.fn.has("win32") == 1 and ";" or ":"
+  if
+    not vim.tbl_contains(
+      vim.split(vim.env.PATH, sep, { plain = true }),
+      masonBin
+    )
+  then
     vim.env.PATH = vim.env.PATH .. sep .. masonBin
   end
 
   return self
 end
 
----Fast-forward the configured upstream and refresh Neovim's module cache.
+function M:setupRuntimePaths(baseDir)
+  if not vim.env.OXVIM_RUNTIME_DIR then
+    return
+  end
+
+  ---@type vim.Option
+  local rtp = vim.opt.rtp
+  local data = vim.call("stdpath", "data")
+  local config = vim.call("stdpath", "config")
+
+  rtp:remove(joinPaths(data, "site"))
+  rtp:remove(joinPaths(data, "site", "after"))
+  rtp:append(joinPaths(self.runtimeDir, "site"))
+  rtp:append(joinPaths(self.runtimeDir, "site", "after"))
+
+  if config ~= baseDir then
+    rtp:remove(config)
+    rtp:remove(joinPaths(config, "after"))
+  end
+
+  rtp:prepend(self.configDir)
+  rtp:append(joinPaths(self.configDir, "after"))
+
+  vim.opt.packpath = rtp:get()
+end
+
 function M:update()
-  local base = getNeovimBaseDir()
-  require("oxvim.core.log"):info "Trying to update OxVim"
+  local function onComplete(result)
+    if result.code ~= 0 then
+      vim.notify(result.stderr, vim.log.levels.ERROR)
+      return
+    end
+
+    vim.loader.reset()
+    vim.api.nvim_exec_autocmds("User", {
+      pattern = "OxvimPostUpdate",
+    })
+
+    vim.notify("OxVim updated. Restart Neovim to load changes.")
+  end
+
+  require("oxvim.core.log"):info("Trying to update OxVim")
   vim.api.nvim_exec_autocmds("User", { pattern = "OxvimPreUpdate" })
-  vim.system({ "git", "pull", "--ff-only" }, { cwd = base, text = true },
-    vim.schedule_wrap(function(result)
-      if result.code ~= 0 then
-        vim.notify(result.stderr, vim.log.levels.ERROR)
-        return
-      end
-      vim.loader.reset()
-      vim.api.nvim_exec_autocmds("User", { pattern = "OxvimPostUpdate" })
-      vim.notify("OxVim updated. Restart Neovim to load changes.")
-    end))
+
+  vim.system(
+    { "git", "pull", "--ff-only" },
+    { cwd = getNeovimBaseDir(), text = true },
+    vim.schedule_wrap(onComplete)
+  )
 end
 
 return M

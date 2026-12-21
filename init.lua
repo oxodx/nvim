@@ -1,22 +1,22 @@
-local baseDir = vim.env.NEOVIM_BASE_DIR
-    or (function()
-      local initPath = debug.getinfo(1, "S").source
-      return initPath:sub(2):match("(.*[/\\])"):sub(1, -2)
-    end)()
+local baseDir = vim.env.OXVIM_BASE_DIR
+  or vim.fs.dirname(debug.getinfo(1, "S").source:sub(2))
 
 if not vim.tbl_contains(vim.opt.rtp:get(), baseDir) then
   vim.opt.rtp:prepend(baseDir)
 end
 
+local bootstrap = require("oxvim.bootstrap")
+local config = require("oxvim.config")
+
 if vim.g.lazy_did_setup then
-  require("oxvim.config"):reload()
+  config:reload()
   return
 end
 
-require("oxvim.bootstrap"):init(baseDir)
-local config = require "oxvim.config"
-config:load()
+bootstrap:init(baseDir)
 
+config:load()
 require("oxvim.pluginLoader").load()
 config:apply()
+
 require("oxvim.core.log"):debug("Starting OxVim")
