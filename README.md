@@ -44,6 +44,8 @@ After editing the plugin list, run `:PluginsReload` to refresh it. Restart Neovi
 
 Use `:Mason` to install language tools and `:checkhealth vim.lsp` to see which servers attach. Existing tools on your `PATH` take priority over Mason installs.
 
+OxVim stores its [Tree-sitter queries](lua/oxvim/runtime/queries) under the runtime directory registered by [bootstrap.lua](lua/oxvim/bootstrap.lua).
+
 For native fuzzy matching, Telescope builds fzf with a C compiler and uses Make when available. Tree-sitter parser installation also needs the Tree-sitter CLI (0.26.1+), curl and tar. Install the parsers you use, then run `:TSUpdate` after updating nvim-treesitter.
 
 ```vim

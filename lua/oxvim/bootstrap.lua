@@ -70,6 +70,9 @@ function M:init(baseDir)
 end
 
 function M:setupRuntimePaths(baseDir)
+  -- Let Tree-sitter resolve bundled queries and their inherited rules.
+  vim.opt.rtp:prepend(joinPaths(baseDir, "lua", "oxvim", "runtime"))
+
   if not vim.env.OXVIM_RUNTIME_DIR then
     return
   end
