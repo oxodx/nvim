@@ -11,36 +11,22 @@ local corePlugins = {
   {
     "SmiteshP/nvim-navic",
     enabled = oxvim.builtin.breadcrumbs.active,
-    opts = {
-      highlight = true,
-      icons = oxvim.useIcons and oxvim.icons.kind or { enabled = false },
-    },
+    opts = oxvim.builtin.breadcrumbs.options,
   },
   {
     "akinsho/bufferline.nvim",
     branch = "main",
     event = "VimEnter",
     enabled = oxvim.builtin.bufferline.active,
-    opts = {
-      options = { show_buffer_icons = oxvim.useIcons, diagnostics = "nvim_lsp" },
-    },
+    opts = oxvim.builtin.bufferline.options,
   },
   {
     "goolord/alpha-nvim",
     cmd = "Alpha",
     event = "VimEnter",
     enabled = oxvim.builtin.alpha.active and #vim.api.nvim_list_uis() > 0,
-    config = function()
-      local dashboard = require("alpha.themes.dashboard")
-      dashboard.section.header.val = { "O X V I M" }
-      dashboard.section.buttons.val = {
-        dashboard.button("f", "Find files", "<cmd>Telescope find_files<CR>"),
-        dashboard.button("r", "Recent files", "<cmd>Telescope oldfiles<CR>"),
-        dashboard.button("e", "New file", "<cmd>enew<CR>"),
-        dashboard.button("q", "Quit", "<cmd>qa<CR>"),
-      }
-      require("alpha").setup(dashboard.config)
-    end,
+    opts = oxvim.builtin.alpha.options,
+    config = require("oxvim.core.alpha").setup,
   },
   {
     "akinsho/toggleterm.nvim",
@@ -62,7 +48,7 @@ local corePlugins = {
     keys = {
       { "<leader>ft", "<cmd>Flterm<CR>", desc = "Toggle floating terminal" },
     },
-    opts = { direction = "float", float_opts = { border = "rounded" } },
+    opts = oxvim.builtin.terminal.options,
   },
   {
     "mfussenegger/nvim-dap",
@@ -107,47 +93,23 @@ local corePlugins = {
         desc = "Toggle debugger UI",
       },
     },
-    config = function()
-      require("dapui").setup()
-      if vim.fn.executable("gdb") == 1 then
-        local dap = require("dap")
-        dap.adapters.gdb =
-          { type = "executable", command = "gdb", args = { "-i", "dap" } }
-        for _, ft in ipairs({ "c", "cpp", "rust" }) do
-          dap.configurations[ft] = {
-            {
-              name = "Launch with GDB",
-              type = "gdb",
-              request = "launch",
-              program = function()
-                return vim.fn.input(
-                  "Executable: ",
-                  vim.fn.getcwd() .. "/",
-                  "file"
-                )
-              end,
-              cwd = "${workspaceFolder}",
-              stopAtBeginningOfMainSubprogram = true,
-            },
-          }
-        end
-      end
-    end,
+    opts = oxvim.builtin.dap.options,
+    config = require("oxvim.core.dap").setup,
   },
   {
     "RRethy/vim-illuminate",
     enabled = oxvim.builtin.illuminate.active,
-    event = { "BufReadPost", "BufNewFile" },
+    event = "User FileOpened",
     config = function()
-      require("illuminate").configure({ delay = 100 })
+      require("illuminate").configure(oxvim.builtin.illuminate.options)
     end,
   },
   {
     "lukas-reineke/indent-blankline.nvim",
     main = "ibl",
     enabled = oxvim.builtin.indentlines.active,
-    event = { "BufReadPost", "BufNewFile" },
-    opts = { scope = { enabled = false } },
+    event = "User FileOpened",
+    opts = oxvim.builtin.indentlines.options,
   },
   {
     "lunarvim/bigfile.nvim",
@@ -163,14 +125,8 @@ local corePlugins = {
   { "Tastyep/structlog.nvim", lazy = true },
   {
     "nvim-lualine/lualine.nvim",
-    opts = {
-      options = { theme = "auto", icons_enabled = oxvim.useIcons },
-      sections = {
-        lualine_c = oxvim.builtin.breadcrumbs.active
-            and { "filename", "navic" }
-          or { "filename" },
-      },
-    },
+    enabled = oxvim.builtin.lualine.active,
+    opts = oxvim.builtin.lualine.options,
   },
   { "brenoprata10/nvim-highlight-colors", opts = {} },
   {
@@ -186,13 +142,8 @@ local corePlugins = {
         desc = "Show keymaps",
       },
     },
-    opts = {
-      spec = {
-        { "<leader>f", group = "Find" },
-        { "<leader>g", group = "Git" },
-        { "<leader>l", group = "Language tools" },
-      },
-    },
+    enabled = oxvim.builtin.whichKey.active,
+    opts = oxvim.builtin.whichKey.options,
   },
 
   -- Keep the local server settings in lua/oxvim/lsp/init.lua. Mason adds tools to PATH.
@@ -255,13 +206,9 @@ local corePlugins = {
   {
     "windwp/nvim-autopairs",
     event = "InsertEnter",
-    config = function()
-      require("nvim-autopairs").setup()
-      require("cmp").event:on(
-        "confirm_done",
-        require("nvim-autopairs.completion.cmp").on_confirm_done()
-      )
-    end,
+    enabled = oxvim.builtin.autopairs.active,
+    opts = oxvim.builtin.autopairs.options,
+    config = require("oxvim.core.autopairs").setup,
   },
   { "nvim-treesitter/nvim-treesitter", branch = "main", lazy = false },
   {
@@ -325,6 +272,7 @@ local corePlugins = {
   },
   {
     "nvim-tree/nvim-tree.lua",
+    event = "User DirOpened",
     cmd = { "NvimTreeToggle", "NvimTreeFindFile", "NvimTreeOpen" },
     keys = {
       { "<leader>e", "<cmd>NvimTreeToggle<CR>", desc = "Toggle file tree" },
@@ -334,18 +282,8 @@ local corePlugins = {
         desc = "Reveal current file in tree",
       },
     },
-    opts = {
-      hijack_netrw = false,
-      renderer = {
-        icons = {
-          show = {
-            file = oxvim.useIcons,
-            folder = oxvim.useIcons,
-            git = oxvim.useIcons,
-          },
-        },
-      },
-    },
+    enabled = oxvim.builtin.nvimtree.active,
+    opts = oxvim.builtin.nvimtree.options,
   },
   {
     "tamago324/lir.nvim",
@@ -358,45 +296,16 @@ local corePlugins = {
         desc = "Browse directory",
       },
     },
-    config = function()
-      local actions = require("lir.actions")
-      require("lir").setup({
-        devicons = { enable = oxvim.useIcons },
-        mappings = {
-          ["<CR>"] = actions.edit,
-          l = actions.edit,
-          h = actions.up,
-          q = actions.quit,
-          ["."] = actions.toggle_show_hidden,
-          ["<C-v>"] = actions.vsplit,
-          ["<C-s>"] = actions.split,
-          N = actions.newfile,
-          K = actions.mkdir,
-          R = actions.rename,
-        },
-      })
-    end,
+    enabled = oxvim.builtin.lir.active,
+    opts = oxvim.builtin.lir.options,
+    config = require("oxvim.core.lir").setup,
   },
 
   "tpope/vim-fugitive",
   {
     "lewis6991/gitsigns.nvim",
     opts = {
-      on_attach = function(buf)
-        local git = require("gitsigns")
-        local function map(key, action, desc)
-          vim.keymap.set("n", key, action, { buffer = buf, desc = desc })
-        end
-        map("]h", function()
-          git.nav_hunk("next")
-        end, "Next Git hunk")
-        map("[h", function()
-          git.nav_hunk("prev")
-        end, "Previous Git hunk")
-        map("<leader>gp", git.preview_hunk, "Preview hunk")
-        map("<leader>gb", git.blame_line, "Blame line")
-        map("<leader>gs", git.stage_hunk, "Stage or unstage hunk")
-      end,
+      on_attach = require("oxvim.core.gitsigns").onAttach,
     },
   },
   {

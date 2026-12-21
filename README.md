@@ -63,6 +63,15 @@ oxvim.formatOnSave.pattern = "*.lua"
 oxvim.keys.normalMode["<leader>ol"] = "<cmd>OxvimLog<CR>"
 ```
 
+Press `Space o` to see OxVim commands in WhichKey.
+
+| Shortcut | Command | Action |
+| --- | --- | --- |
+| `Space oc` | `:OxvimConfig` | Edit your config |
+| `Space or` | `:OxvimReload` | Reload your config |
+| `Space oi` | `:OxvimInfo` | Show loaded plugins, filetype, attached servers and format status |
+| `Space of` | `:OxvimToggleFormatOnSave` | Toggle formatting until the next reload or restart |
+
 Save `config.lua` or press `Space rl` to reload the theme, formatting, custom keymaps, autocommands and plugin list. Set `oxvim.reloadConfigOnSave = false` for manual reloading. The `OxvimPreReload` and `OxvimPostReload` User events run before and after a successful reload. Restart Neovim for leader changes, loaded plugin setup or language server changes.
 
 [Key mappings](lua/oxvim/keymappings.lua) accept named modes like `normalMode` and short modes like `n`. Set a mapping to `false` to remove it. Use `OXVIM_CONFIG_DIR`, `OXVIM_RUNTIME_DIR` and `OXVIM_CACHE_DIR` to override the default directories.
@@ -70,6 +79,16 @@ Save `config.lua` or press `Space rl` to reload the theme, formatting, custom ke
 Run `:Alpha` to reopen the startup dashboard. Set `oxvim.builtin.alpha.active = false` to disable it. The same switch works for `bufferline`, `breadcrumbs`, `terminal`, `dap`, `illuminate`, `indentlines` and `bigfile`. Tokyo Night remains the default. Set `oxvim.colorscheme` to `"lunar"` or `"onedarker"` to try the other bundled themes.
 
 JSON completion uses SchemaStore with `jsonls`. Debugging C, C++ and Rust requires a DAP-capable GDB on your PATH. Press `F5` and select a compiled executable with debug symbols.
+
+The [built-in registry](lua/oxvim/core/builtins.lua) loads plugin defaults before `config.lua`. For example, these settings change the sidebar width and dashboard heading, and turn off automatic pairs.
+
+```lua
+oxvim.builtin.nvimtree.options.view.width = 36
+oxvim.builtin.alpha.options.header = { "OxVim" }
+oxvim.builtin.autopairs.active = false
+```
+
+The `User FileOpened` and `User DirOpened` events fire once per session on the first named file and directory respectively. Use them as lazy.nvim triggers for extra plugins. The event data includes `buf` and `path`.
 
 Add lazy.nvim specs to `oxvim.plugins`, override core specs by name in `oxvim.builtin`, and set native LSP overrides by server name in `oxvim.lang`. Use `:OxvimLog` to open the log.
 
@@ -245,7 +264,7 @@ C3 uses `~/.local/c3/c3c` and `~/.local/c3/lib`. Adjust those paths in [lua/oxvi
 
 ## Credits
 
-OxVim is heavily inspired by [LunarVim](https://github.com/LunarVim/LunarVim), especially its bootstrap, plugin loader, configuration lifecycle, editor defaults, icons and key mappings.
+OxVim is heavily inspired by [LunarVim](https://github.com/LunarVim/LunarVim), especially its bootstrap, plugin loader, configuration lifecycle, built-in modules, first-open events, commands, editor defaults, icons and key mappings.
 
 - [**tonybanters/nvim**](https://github.com/tonybanters/nvim)
 

@@ -109,10 +109,18 @@ local defaults = {
     ["<leader>x"] = "<cmd>!chmod +x %<CR>",
     ["<leader>y"] = "<Plug>OSCYankOperator",
     ["<leader>rl"] = {
-      function()
-        require("oxvim.config"):reload()
-      end,
+      "<cmd>OxvimReload<CR>",
       { desc = "Reload OxVim configuration" },
+    },
+    ["<leader>or"] = {
+      "<cmd>OxvimReload<CR>",
+      { desc = "Reload configuration" },
+    },
+    ["<leader>oc"] = { "<cmd>OxvimConfig<CR>", { desc = "Edit configuration" } },
+    ["<leader>oi"] = { "<cmd>OxvimInfo<CR>", { desc = "Show OxVim info" } },
+    ["<leader>of"] = {
+      "<cmd>OxvimToggleFormatOnSave<CR>",
+      { desc = "Toggle format on save" },
     },
     ["<leader>u"] = "<cmd>UndotreeToggle<CR>",
     ["<leader>li"] = "<cmd>checkhealth vim.lsp<CR>",

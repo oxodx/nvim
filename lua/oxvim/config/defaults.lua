@@ -16,17 +16,7 @@ return {
   keys = require("oxvim.keymappings").emptyKeys(),
   useIcons = true,
   icons = require("oxvim.icons"),
-  builtin = {
-    breadcrumbs = { active = true },
-    bufferline = { active = true },
-    alpha = { active = true },
-    terminal = { active = true },
-    dap = { active = true },
-    illuminate = { active = true },
-    indentlines = { active = true },
-    luasnip = { sources = { friendlySnippets = true } },
-    bigfile = { active = true, config = { maxBytes = 2 * 1024 * 1024 } },
-  },
+  builtin = require("oxvim.core.builtins").config(),
   plugins = {},
   lazy = {
     opts = {

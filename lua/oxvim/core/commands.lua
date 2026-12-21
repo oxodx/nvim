@@ -1,27 +1,7 @@
 local pluginLoader = require("oxvim.pluginLoader")
+local M = {}
 
-vim.api.nvim_create_user_command("PluginsReload", function()
-  pluginLoader.reload()
-end, { desc = "Refresh plugin specs and install missing plugins" })
-vim.api.nvim_create_user_command(
-  "PluginsInstall",
-  pluginLoader.ensurePlugins,
-  { desc = "Install missing plugins from the lockfile" }
-)
-vim.api.nvim_create_user_command(
-  "PluginsUpdate",
-  pluginLoader.syncCorePlugins,
-  { desc = "Update plugins listed in lua/oxvim/plugins.lua" }
-)
-vim.api.nvim_create_user_command("PluginsList", function()
-  vim.notify(table.concat(pluginLoader.getCorePlugins(), "\n"))
-end, { desc = "List enabled core plugins" })
-
-vim.api.nvim_create_user_command("OxvimUpdate", function()
-  require("oxvim.bootstrap"):update()
-end, { desc = "Fast-forward OxVim from its Git upstream" })
-
-vim.api.nvim_create_user_command("OxvimSettings", function(args)
+local function exportSettings(args)
   local path = args.args ~= "" and args.args or "oxvim-settings.lua"
   local utils = require("oxvim.utils")
   if not args.bang and vim.uv.fs_lstat(path) then
@@ -31,9 +11,91 @@ vim.api.nvim_create_user_command("OxvimSettings", function(args)
     )
   end
   utils.generateSettings(path)
-end, {
-  nargs = "?",
-  complete = "file",
-  bang = true,
-  desc = "Export OxVim settings",
-})
+end
+
+local function showInfo()
+  local clients = {}
+  for _, client in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
+    table.insert(clients, client.name)
+  end
+  local stats = require("lazy").stats()
+  local lines = {
+    "OxVim · Neovim " .. tostring(vim.version()),
+    "Config: " .. require("oxvim.config").configPath,
+    "Plugins loaded: " .. stats.loaded .. "/" .. stats.count,
+    "Filetype: " .. (vim.bo.filetype ~= "" and vim.bo.filetype or "none"),
+    "LSP: " .. (#clients > 0 and table.concat(clients, ", ") or "none"),
+    "Format on save: " .. (oxvim.formatOnSave.enabled and "on" or "off"),
+  }
+  if #vim.api.nvim_list_uis() == 0 then
+    vim.notify(table.concat(lines, "\n"))
+  else
+    vim.lsp.util.open_floating_preview(
+      lines,
+      "text",
+      { focus_id = "oxvim.info" }
+    )
+  end
+end
+
+local function toggleFormat()
+  local format = oxvim.formatOnSave
+  format.enabled = not format.enabled
+  require("oxvim.lsp.utils").setupFormatOnSave()
+  vim.notify("Format on save " .. (format.enabled and "enabled" or "disabled"))
+end
+
+M.defaults = {
+  PluginsReload = {
+    function()
+      pluginLoader.reload()
+    end,
+    "Refresh plugin specs and install missing plugins",
+  },
+  PluginsInstall = {
+    pluginLoader.ensurePlugins,
+    "Install missing plugins from the lockfile",
+  },
+  PluginsUpdate = { pluginLoader.syncCorePlugins, "Update core plugins" },
+  PluginsList = {
+    function()
+      vim.notify(table.concat(pluginLoader.getCorePlugins(), "\n"))
+    end,
+    "List enabled core plugins",
+  },
+  OxvimConfig = {
+    function()
+      vim.cmd.edit({ args = { require("oxvim.config").configPath } })
+    end,
+    "Edit OxVim configuration",
+  },
+  OxvimReload = {
+    function()
+      require("oxvim.config"):reload()
+    end,
+    "Reload OxVim configuration",
+  },
+  OxvimUpdate = {
+    function()
+      require("oxvim.bootstrap"):update()
+    end,
+    "Fast-forward OxVim from its Git upstream",
+  },
+  OxvimSettings = {
+    exportSettings,
+    "Export OxVim settings",
+    { nargs = "?", complete = "file", bang = true },
+  },
+  OxvimToggleFormatOnSave = { toggleFormat, "Toggle format on save" },
+  OxvimInfo = { showInfo, "Show OxVim and current buffer information" },
+}
+
+function M.load(commands)
+  for name, command in pairs(commands) do
+    local opts =
+      vim.tbl_extend("force", { desc = command[2] }, command[3] or {})
+    vim.api.nvim_create_user_command(name, command[1], opts)
+  end
+end
+
+return M

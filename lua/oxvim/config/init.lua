@@ -56,6 +56,7 @@ function M:load(configPath)
     vim.g.mapleader = oxvim.leader == "space" and " " or oxvim.leader
     vim.g.maplocalleader = vim.g.mapleader
   end
+  require("oxvim.core.builtins").resolve()
   settings.loadDiagnostics()
   return true
 end

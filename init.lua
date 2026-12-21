@@ -19,7 +19,8 @@ config:load()
 require("oxvim.pluginLoader").load()
 
 -- Register built-ins once, before applying user mappings.
-require("oxvim.core.commands")
+local commands = require("oxvim.core.commands")
+commands.load(commands.defaults)
 require("oxvim.lsp")
 require("oxvim.core.treesitter")
 require("oxvim.core.context")
