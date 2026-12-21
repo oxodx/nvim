@@ -4,6 +4,7 @@ local log = require "oxvim.log"
 
 local M = {}
 local userConfigFile = utils.joinPaths(getConfigDir(), "config.lua")
+local keymaps = require "oxvim.keymappings"
 local mappings = {}
 
 ---Get the full path to the user configuration file.
@@ -56,7 +57,6 @@ function M:load(configPath)
   if not vim.g.lazy_did_setup then
     vim.g.mapleader = oxvim.leader == "space" and " " or oxvim.leader
     vim.g.maplocalleader = vim.g.mapleader
-    require "oxvim.keybinds"
   end
   log.setup()
   settings.loadDiagnostics()
@@ -76,16 +76,10 @@ function M:apply()
     })
   end
 
-  for _, key in ipairs(mappings) do
-    pcall(vim.keymap.del, key[1], key[2])
-  end
-  mappings = {}
-  for mode, keys in pairs(oxvim.keys) do
-    for lhs, rhs in pairs(keys) do
-      vim.keymap.set(mode, lhs, rhs)
-      table.insert(mappings, { mode, lhs })
-    end
-  end
+  keymaps.clear(mappings)
+  keymaps.loadDefaults()
+  keymaps.load(oxvim.keys)
+  mappings = vim.deepcopy(oxvim.keys)
   for _, entry in ipairs(oxvim.autocommands) do
     local opts = vim.tbl_extend("force", entry[2], { group = group })
     vim.api.nvim_create_autocmd(entry[1], opts)

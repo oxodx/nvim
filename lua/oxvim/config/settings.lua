@@ -131,9 +131,9 @@ function M.loadDiagnostics()
     },
     signs = { text = {
       [vim.diagnostic.severity.ERROR] = oxvim.useIcons and signs.Error or "E",
-      [vim.diagnostic.severity.WARN] = oxvim.useIcons and signs.Warn or "W",
+      [vim.diagnostic.severity.WARN] = oxvim.useIcons and (signs.Warn or signs.Warning) or "W",
       [vim.diagnostic.severity.HINT] = oxvim.useIcons and signs.Hint or "H",
-      [vim.diagnostic.severity.INFO] = oxvim.useIcons and signs.Info or "I",
+      [vim.diagnostic.severity.INFO] = oxvim.useIcons and (signs.Info or signs.Information) or "I",
     } },
   }
 end

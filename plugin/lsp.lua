@@ -93,7 +93,11 @@ vim.api.nvim_create_autocmd('LspAttach', {
             map('n', 'gr', function() phpViewReferences(client) end)
         end
 
-        if client:supports_method('textDocument/documentHighlight') then
+        if oxvim.builtin.breadcrumbs.active and client:supports_method('textDocument/documentSymbol')
+            and not vim.b[buf].navic_client_id then
+            require('nvim-navic').attach(client, buf)
+        end
+        if not oxvim.builtin.illuminate.active and client:supports_method('textDocument/documentHighlight') then
             local highlightAugroup = vim.api.nvim_create_augroup('my.lsp.highlight', { clear = false })
             vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
                 buffer = buf,
@@ -264,7 +268,10 @@ vim.lsp.config['c3lsp'] = {
     root_markers = { 'project.json', '.git' },
 }
 
-vim.lsp.config('jsonls', { root_markers = { 'package.json', '.git', 'config.jsonc' } })
+vim.lsp.config('jsonls', {
+    root_markers = { 'package.json', '.git', 'config.jsonc' },
+    settings = { json = { schemas = require('schemastore').json.schemas(), validate = { enable = true } } },
+})
 
 vim.lsp.config['hls'] = {
     cmd = { 'haskell-language-server-wrapper', '--lsp' },

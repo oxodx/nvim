@@ -33,6 +33,8 @@ Open `:Lazy` to manage plugins. Use `:Lazy update` to update plugins and the loc
 
 | Command | Action |
 | --- | --- |
+| `:OxvimUpdate` | Fast-forward the OxVim checkout from its Git upstream, then restart Neovim manually |
+| `:OxvimSettings [path]` | Export settings to Lua (defaults to `oxvim-settings.lua`). Use `!` to overwrite |
 | `:PluginsList` | List enabled plugins from `lua/oxvim/plugins.lua` |
 | `:PluginsReload` | Reread the plugin list and install missing plugins |
 | `:PluginsInstall` | Install missing plugins using locked versions when available |
@@ -56,10 +58,16 @@ On first launch, OxVim copies [the example](utils/installer/config.example.lua) 
 oxvim.transparentWindow = true
 oxvim.formatOnSave.enabled = true
 oxvim.formatOnSave.pattern = "*.lua"
-oxvim.keys.n = { ["<leader>ol"] = "<cmd>OxvimLog<CR>" }
+oxvim.keys.normalMode["<leader>ol"] = "<cmd>OxvimLog<CR>"
 ```
 
 Save `config.lua` or press `Space rl` to reload the theme, formatting, custom keymaps, autocommands and plugin list. Set `oxvim.reloadConfigOnSave = false` for manual reloading. The `OxvimPreReload` and `OxvimPostReload` User events run before and after a successful reload. Restart Neovim for leader changes, loaded plugin setup or language server changes.
+
+[Key mappings](lua/oxvim/keymappings.lua) accept named modes like `normalMode` and short modes like `n`. Set a mapping to `false` to remove it. Use `OXVIM_CONFIG_DIR`, `OXVIM_RUNTIME_DIR` and `OXVIM_CACHE_DIR` to override the default directories.
+
+Run `:Alpha` to reopen the startup dashboard. Set `oxvim.builtin.alpha.active = false` to disable it. The same switch works for `bufferline`, `breadcrumbs`, `terminal`, `dap`, `illuminate`, `indentlines` and `bigfile`. Tokyo Night remains the default. Set `oxvim.colorscheme` to `"lunar"` or `"onedarker"` to try the other bundled themes.
+
+JSON completion uses SchemaStore with `jsonls`. Debugging C, C++ and Rust requires a DAP-capable GDB on your PATH. Press `F5` and select a compiled executable with debug symbols.
 
 Add lazy.nvim specs to `oxvim.plugins`, override core specs by name in `oxvim.builtin`, and set native LSP overrides by server name in `oxvim.lang`. Use `:OxvimLog` to open the log.
 
@@ -148,7 +156,13 @@ Gitsigns marks changes next to line numbers. Fugitive provides `:Git` for reposi
 | --- | --- |
 | `Space mm` | Run `:make` in the working directory |
 | `Space co` / `Space cl` | Open or close quickfix |
-| `Ctrl-j` / `Ctrl-k` | Jump to the next or previous quickfix entry |
+| `]q` / `[q` | Jump to the next or previous quickfix entry |
+| `Ctrl-q` | Toggle quickfix |
+| `Ctrl-h/j/k/l` | Move between windows in Normal or Terminal mode |
+| `Ctrl` + arrows | Resize the window |
+| `Alt-j/k` | Move a line or selection down or up |
+| `F5` / `F9` | Start or continue debugging / toggle a breakpoint |
+| `F10` / `F11` / `F12` | Step over / step into / toggle the debugger UI |
 | `Space cn` / `Space cp` | Same next and previous quickfix jumps |
 | `Space ft` | Toggle the floating terminal (`:Flterm`) |
 | `Esc Esc` (Terminal) | Return to Normal mode without ending the shell |
@@ -229,7 +243,7 @@ C3 uses `~/.local/c3/c3c` and `~/.local/c3/lib`. Adjust those paths in [plugin/l
 
 ## Credits
 
-OxVim is heavily inspired by [LunarVim](https://github.com/LunarVim/LunarVim), especially its bootstrap, plugin loader, configuration lifecycle and editor defaults.
+OxVim is heavily inspired by [LunarVim](https://github.com/LunarVim/LunarVim), especially its bootstrap, plugin loader, configuration lifecycle, editor defaults, icons and key mappings.
 
 - [**tonybanters/nvim**](https://github.com/tonybanters/nvim)
 

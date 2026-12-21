@@ -31,10 +31,6 @@ vim.keymap.set({ "n", "v" }, "<leader>d", [["_d]])
 -- Sometimes in insert mode, control-c doesn't exactly work like escape
 vim.keymap.set("i", "<C-c>", "<Esc>")
 
--- Add binds for Control J/K to scroll thru quickfix list
-vim.keymap.set("n", "<C-j>", "<cmd>cnext<CR>zz")
-vim.keymap.set("n", "<C-k>", "<cmd>cprev<CR>zz")
-
 -- What the heck is Ex mode?
 vim.keymap.set("n", "Q", "<nop>")
 

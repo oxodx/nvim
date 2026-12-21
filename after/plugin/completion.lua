@@ -43,6 +43,9 @@ cmp.setup({
   window = {documentation = cmp.config.window.bordered()},
   formatting = {
     format = function(_, item)
+      if oxvim.useIcons and oxvim.icons.kind[item.kind] then
+        item.kind = oxvim.icons.kind[item.kind] .. " " .. item.kind
+      end
       local maxMenuWidth = 40
       if item.menu and vim.fn.strchars(item.menu) > maxMenuWidth then
         item.menu = vim.fn.strcharpart(item.menu, 0, maxMenuWidth-1) .. "..."

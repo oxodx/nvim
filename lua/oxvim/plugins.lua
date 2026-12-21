@@ -1,10 +1,104 @@
 local corePlugins = {
   { "folke/lazy.nvim",       tag = "stable" },
   { "folke/tokyonight.nvim", priority = 1000 },
+  { "lunarvim/lunar.nvim", lazy = oxvim.colorscheme ~= "lunar" },
+  { "lunarvim/onedarker.nvim", branch = "freeze", lazy = oxvim.colorscheme ~= "onedarker" },
+  { "b0o/schemastore.nvim", lazy = true },
+  {
+    "SmiteshP/nvim-navic",
+    enabled = oxvim.builtin.breadcrumbs.active,
+    opts = { highlight = true, icons = oxvim.useIcons and oxvim.icons.kind or { enabled = false } },
+  },
+  {
+    "akinsho/bufferline.nvim",
+    branch = "main",
+    event = "VimEnter",
+    enabled = oxvim.builtin.bufferline.active,
+    opts = { options = { show_buffer_icons = oxvim.useIcons, diagnostics = "nvim_lsp" } },
+  },
+  {
+    "goolord/alpha-nvim",
+    cmd = "Alpha",
+    event = "VimEnter",
+    enabled = oxvim.builtin.alpha.active and #vim.api.nvim_list_uis() > 0,
+    config = function()
+      local dashboard = require "alpha.themes.dashboard"
+      dashboard.section.header.val = { "O X V I M" }
+      dashboard.section.buttons.val = {
+        dashboard.button("f", "Find files", "<cmd>Telescope find_files<CR>"),
+        dashboard.button("r", "Recent files", "<cmd>Telescope oldfiles<CR>"),
+        dashboard.button("e", "New file", "<cmd>enew<CR>"),
+        dashboard.button("q", "Quit", "<cmd>qa<CR>"),
+      }
+      require("alpha").setup(dashboard.config)
+    end,
+  },
+  {
+    "akinsho/toggleterm.nvim",
+    branch = "main",
+    enabled = oxvim.builtin.terminal.active,
+    cmd = { "ToggleTerm", "TermExec", "ToggleTermToggleAll", "ToggleTermSendCurrentLine",
+      "ToggleTermSendVisualLines", "ToggleTermSendVisualSelection" },
+    opts = { direction = "float", float_opts = { border = "rounded" } },
+  },
+  {
+    "mfussenegger/nvim-dap",
+    enabled = oxvim.builtin.dap.active,
+    dependencies = { { "rcarriga/nvim-dap-ui", dependencies = { "nvim-neotest/nvim-nio" } } },
+    keys = {
+      { "<F5>", function() require("dap").continue() end, desc = "Start or continue debugging" },
+      { "<F9>", function() require("dap").toggle_breakpoint() end, desc = "Toggle breakpoint" },
+      { "<F10>", function() require("dap").step_over() end, desc = "Step over" },
+      { "<F11>", function() require("dap").step_into() end, desc = "Step into" },
+      { "<F12>", function() require("dapui").toggle() end, desc = "Toggle debugger UI" },
+    },
+    config = function()
+      require("dapui").setup()
+      if vim.fn.executable("gdb") == 1 then
+        local dap = require "dap"
+        dap.adapters.gdb = { type = "executable", command = "gdb", args = { "-i", "dap" } }
+        for _, ft in ipairs({ "c", "cpp", "rust" }) do
+          dap.configurations[ft] = { {
+            name = "Launch with GDB", type = "gdb", request = "launch",
+            program = function() return vim.fn.input("Executable: ", vim.fn.getcwd() .. "/", "file") end,
+            cwd = "${workspaceFolder}", stopAtBeginningOfMainSubprogram = true,
+          } }
+        end
+      end
+    end,
+  },
+  {
+    "RRethy/vim-illuminate",
+    enabled = oxvim.builtin.illuminate.active,
+    event = { "BufReadPost", "BufNewFile" },
+    config = function() require("illuminate").configure({ delay = 100 }) end,
+  },
+  {
+    "lukas-reineke/indent-blankline.nvim",
+    main = "ibl",
+    enabled = oxvim.builtin.indentlines.active,
+    event = { "BufReadPost", "BufNewFile" },
+    opts = { scope = { enabled = false } },
+  },
+  {
+    "lunarvim/bigfile.nvim",
+    enabled = oxvim.builtin.bigfile.active,
+    event = { "FileReadPre", "BufReadPre" },
+    opts = {
+      filesize = oxvim.builtin.bigfile.config.maxBytes / (1024 * 1024),
+      features = { "illuminate", "lsp", "treesitter", "syntax" },
+    },
+  },
   "nvim-lua/plenary.nvim",
   "nvim-tree/nvim-web-devicons",
   { "Tastyep/structlog.nvim",             lazy = true },
-  { "nvim-lualine/lualine.nvim",          opts = { options = { theme = "auto", icons_enabled = oxvim.useIcons } } },
+  {
+    "nvim-lualine/lualine.nvim",
+    opts = {
+      options = { theme = "auto", icons_enabled = oxvim.useIcons },
+      sections = { lualine_c = oxvim.builtin.breadcrumbs.active and { "filename", "navic" } or { "filename" } },
+    },
+  },
   { "brenoprata10/nvim-highlight-colors", opts = {} },
   {
     "folke/which-key.nvim",
@@ -24,7 +118,7 @@ local corePlugins = {
 
   -- Keep the local server settings in plugin/lsp.lua. Mason adds tools to PATH.
   "neovim/nvim-lspconfig",
-  { "mason-org/mason.nvim", opts = { PATH = "append" } },
+  { "mason-org/mason.nvim", opts = { PATH = "skip" } },
   {
     "mason-org/mason-lspconfig.nvim",
     dependencies = { "mason-org/mason.nvim", "neovim/nvim-lspconfig" },
@@ -52,7 +146,10 @@ local corePlugins = {
     "L3MON4D3/LuaSnip",
     dependencies = { "rafamadriz/friendly-snippets" },
     config = function()
-      require("luasnip.loaders.from_vscode").lazy_load()
+      local vscode = require "luasnip.loaders.from_vscode"
+      vscode.lazy_load()
+      local snippets = joinPaths(getConfigDir(), "snippets")
+      if vim.fn.isdirectory(snippets) == 1 then vscode.lazy_load({ paths = { snippets } }) end
       require("luasnip.loaders.from_lua").lazy_load()
       require("luasnip.loaders.from_snipmate").lazy_load()
     end,
@@ -184,7 +281,7 @@ end
 
 -- Without an optional snapshot, lazy.nvim manages revisions via its lockfile.
 local snapshotPath = joinPaths(getNeovimBaseDir(), "snapshots", "default.json")
-if vim.env.NEOVIM_DEV_MODE or vim.fn.filereadable(snapshotPath) == 0 then
+if vim.env.OXVIM_DEV_MODE or vim.env.NEOVIM_DEV_MODE or vim.fn.filereadable(snapshotPath) == 0 then
   return corePlugins
 end
 
