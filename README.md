@@ -178,6 +178,20 @@ Gitsigns marks changes next to line numbers. Fugitive provides `:Git` for reposi
 
 ## Build and terminal
 
+Add named terminal mappings to `oxvim.builtin.terminal.terminals` in `config.lua` and restart Neovim:
+
+```lua
+table.insert(oxvim.builtin.terminal.terminals, {
+  keymap = "<M-4>",
+  cmd = "htop",
+  desc = "System monitor",
+  direction = "vertical",
+  size = 0.4,
+})
+```
+
+A fractional `size` sets the split size relative to the current window; `size = 1` opens a fullscreen float. Set fallback values in `oxvim.builtin.terminal.terminals_defaults` (`direction`, `horizontal_size`, `vertical_size`). Omit `cmd` to use your shell. Mappings for missing executables are skipped, and leader mappings are only active in Normal mode.
+
 `Space cc` saves the file and prompts for a compile command. The first suggestion uses `gcc -Wall`. A failed build opens quickfix. A successful build prompts for a run command and opens it in a terminal split. Both prompts remember the last command for the session.
 
 | Key | Action |
@@ -193,6 +207,8 @@ Gitsigns marks changes next to line numbers. Fugitive provides `:Git` for reposi
 | `F10` / `F11` / `F12` | Step over / step into / toggle the debugger UI |
 | `Space cn` / `Space cp` | Same next and previous quickfix jumps |
 | `Space ft` | Toggle the floating terminal (`:Flterm`) |
+| `Alt-1` / `Alt-2` / `Alt-3` | Toggle a horizontal, vertical, or floating shell |
+| `Space gg` | Toggle fullscreen LazyGit (if `lazygit` is installed) |
 | `Esc Esc` (Terminal) | Return to Normal mode without ending the shell |
 
 ## Diagnostics and LSP

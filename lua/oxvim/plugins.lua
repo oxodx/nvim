@@ -45,9 +45,7 @@ local corePlugins = {
         vim.cmd("ToggleTerm direction=float")
       end, {})
     end,
-    keys = {
-      { "<leader>ft", "<cmd>Flterm<CR>", desc = "Toggle floating terminal" },
-    },
+    keys = require("oxvim.core.terminal").keys(oxvim.builtin.terminal),
     opts = oxvim.builtin.terminal.options,
   },
   {
