@@ -117,6 +117,10 @@ function M.setup()
       { name = "luasnip" },
       { name = "path" },
       { name = "buffer", keyword_length = 3 },
+      -- Optional sources supplied by user-installed completion plugins.
+      { name = "commit" },
+      { name = "vim-dadbot-completion" },
+      { name = "cmp-tw2css" },
     },
   }
 
