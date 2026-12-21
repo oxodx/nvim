@@ -6,12 +6,12 @@ local markers = {
     '.git',
 }
 
-local function project(buf, on_dir)
+local function project(buf, onDir)
     local file = vim.api.nvim_buf_get_name(buf)
-    on_dir(vim.fs.root(buf, markers) or vim.fs.dirname(file))
+    onDir(vim.fs.root(buf, markers) or vim.fs.dirname(file))
 end
 
-local function gradle_classpath(root)
+local function gradleClasspath(root)
     local cache = vim.env.GRADLE_USER_HOME or vim.fn.expand('~/.gradle')
     local version = '9.1.0'
     local wrapper = root .. '/gradle/wrapper/gradle-wrapper.properties'
@@ -45,7 +45,7 @@ return function(caps)
         capabilities = caps,
         cmd = { jdk .. '/bin/java', '-jar', home .. '/groovy.jar' },
         before_init = function(_, config)
-            config.settings.groovy = { classpath = gradle_classpath(config.root_dir) }
+            config.settings.groovy = { classpath = gradleClasspath(config.root_dir) }
         end,
         settings = {},
     }

@@ -1,7 +1,7 @@
-local M = {}
+local docGen = {}
 
 -- C/kernel-doc style: /** ... @param: ... Return: ... */
-local function generate_c_doc(bufnr, row, line)
+local function generateCDoc(bufnr, row, line)
     -- strip static/inline/extern prefixes
     local stripped = line:gsub("^%s*static%s+", ""):gsub("^%s*inline%s+", ""):gsub("^%s*extern%s+", "")
 
@@ -38,7 +38,7 @@ local function generate_c_doc(bufnr, row, line)
 end
 
 -- Go style: // FunctionName does something.
-local function generate_go_doc(bufnr, row, line)
+local function generateGoDoc(bufnr, row, line)
     -- match: func (receiver) name(params) return or func name(params) return
     local name, params, ret
 
@@ -58,18 +58,18 @@ local function generate_go_doc(bufnr, row, line)
 
     -- add parameter hints if present
     if params and params:match("%S") then
-        local param_names = {}
+        local paramNames = {}
         for param in params:gmatch("([^,]+)") do
             -- Go params: name type or name, name2 type
             local pname = param:match("^%s*([%w_]+)")
             if pname then
-                table.insert(param_names, pname)
+                table.insert(paramNames, pname)
             end
         end
-        if #param_names > 0 then
+        if #paramNames > 0 then
             table.insert(doc, "//")
             table.insert(doc, "// Parameters:")
-            for _, pname in ipairs(param_names) do
+            for _, pname in ipairs(paramNames) do
                 table.insert(doc, "//   - " .. pname .. ": ")
             end
         end
@@ -86,7 +86,7 @@ local function generate_go_doc(bufnr, row, line)
 end
 
 -- Rust style: /// Description
-local function generate_rust_doc(bufnr, row, line)
+local function generateRustDoc(bufnr, row, line)
     -- match: fn name(params) -> return or pub fn name...
     local name, params, ret = line:match("^%s*pub%s+fn%s+([%w_]+)%s*%((.-)%)%s*%->%s*(.-)%s*{?%s*$")
     if not name then
@@ -107,18 +107,18 @@ local function generate_rust_doc(bufnr, row, line)
 
     -- add parameter hints if present
     if params and params:match("%S") then
-        local param_names = {}
+        local paramNames = {}
         for param in params:gmatch("([^,]+)") do
             local pname = param:match("^%s*([%w_]+)%s*:")
             if pname and pname ~= "self" and pname ~= "&self" and pname ~= "&mut" then
-                table.insert(param_names, pname)
+                table.insert(paramNames, pname)
             end
         end
-        if #param_names > 0 then
+        if #paramNames > 0 then
             table.insert(doc, "///")
             table.insert(doc, "/// # Arguments")
             table.insert(doc, "///")
-            for _, pname in ipairs(param_names) do
+            for _, pname in ipairs(paramNames) do
                 table.insert(doc, "/// * `" .. pname .. "` - ")
             end
         end
@@ -137,7 +137,7 @@ local function generate_rust_doc(bufnr, row, line)
 end
 
 -- Python style: """docstring"""
-local function generate_python_doc(bufnr, row, line)
+local function generatePythonDoc(bufnr, row, line)
     local name, params = line:match("^%s*def%s+([%w_]+)%s*%((.-)%)%s*:?%s*$")
     if not name then
         name, params = line:match("^%s*async%s+def%s+([%w_]+)%s*%((.-)%)%s*:?%s*$")
@@ -152,17 +152,17 @@ local function generate_python_doc(bufnr, row, line)
 
     -- parse parameters
     if params and params:match("%S") then
-        local param_names = {}
+        local paramNames = {}
         for param in params:gmatch("([^,]+)") do
             local pname = param:match("^%s*([%w_]+)")
             if pname and pname ~= "self" and pname ~= "cls" then
-                table.insert(param_names, pname)
+                table.insert(paramNames, pname)
             end
         end
-        if #param_names > 0 then
+        if #paramNames > 0 then
             table.insert(doc, indent .. "")
             table.insert(doc, indent .. "    Args:")
-            for _, pname in ipairs(param_names) do
+            for _, pname in ipairs(paramNames) do
                 table.insert(doc, indent .. "        " .. pname .. ": ")
             end
         end
@@ -178,15 +178,15 @@ end
 
 -- filetype to generator mapping
 local generators = {
-    c = generate_c_doc,
-    cpp = generate_c_doc,
-    h = generate_c_doc,
-    go = generate_go_doc,
-    rust = generate_rust_doc,
-    python = generate_python_doc,
+    c = generateCDoc,
+    cpp = generateCDoc,
+    h = generateCDoc,
+    go = generateGoDoc,
+    rust = generateRustDoc,
+    python = generatePythonDoc,
 }
 
-function M.generate_doc()
+function docGen.generateDoc()
     local bufnr = vim.api.nvim_get_current_buf()
     local row = vim.api.nvim_win_get_cursor(0)[1]
     local line = vim.api.nvim_buf_get_lines(bufnr, row - 1, row, false)[1]
@@ -207,18 +207,18 @@ function M.generate_doc()
     vim.api.nvim_buf_set_lines(bufnr, row - 1, row - 1, false, doc)
 
     -- position cursor at first empty description spot
-    local cursor_row = row
-    local cursor_col = #doc[1]
+    local cursorRow = row
+    local cursorCol = #doc[1]
     for i, docline in ipairs(doc) do
         if docline:match("%s$") or docline:match(":%s*$") or docline:match("%-%s*$") then
-            cursor_row = row + i - 1
-            cursor_col = #docline
+            cursorRow = row + i - 1
+            cursorCol = #docline
             break
         end
     end
 
-    vim.api.nvim_win_set_cursor(0, { cursor_row, cursor_col })
+    vim.api.nvim_win_set_cursor(0, { cursorRow, cursorCol })
     vim.cmd("startinsert!")
 end
 
-vim.keymap.set("n", "<leader>dg", M.generate_doc)
+vim.keymap.set("n", "<leader>dg", docGen.generateDoc)

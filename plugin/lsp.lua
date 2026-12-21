@@ -33,10 +33,10 @@ function vim.lsp.util.open_floating_preview(contents, syntax, opts, ...)
     return orig(contents, syntax, opts, ...)
 end
 
-local function php_view_var(client, fallback, on_extracted)
+local function phpViewVar(client, fallback, onExtracted)
     local word = vim.fn.expand('<cword>')
-    local in_view = vim.api.nvim_buf_get_name(0):find('/views/', 1, true)
-    if not in_view or not client.root_dir or not vim.fn.expand('<cWORD>'):find('$' .. word, 1, true) then
+    local inView = vim.api.nvim_buf_get_name(0):find('/views/', 1, true)
+    if not inView or not client.root_dir or not vim.fn.expand('<cWORD>'):find('$' .. word, 1, true) then
         return fallback()
     end
     local params = vim.lsp.util.make_position_params(0, client.offset_encoding)
@@ -44,11 +44,11 @@ local function php_view_var(client, fallback, on_extracted)
         if err or (result and (result.uri or result.targetUri or #result > 0)) then
             return fallback()
         end
-        on_extracted(word)
+        onExtracted(word)
     end, 0)
 end
 
-local function show_hits(word, hits)
+local function showHits(word, hits)
     if #hits == 0 then
         return vim.notify('Nothing found for $' .. word)
     end
@@ -65,17 +65,17 @@ local function rg(pattern, dir)
     return vim.v.shell_error == 0 and hits or {}
 end
 
-local function php_view_definition(client)
-    php_view_var(client, vim.lsp.buf.definition, function(word)
-        show_hits(word, rg("'" .. word .. "'\\s*=>", client.root_dir .. '/controllers'))
+local function phpViewDefinition(client)
+    phpViewVar(client, vim.lsp.buf.definition, function(word)
+        showHits(word, rg("'" .. word .. "'\\s*=>", client.root_dir .. '/controllers'))
     end)
 end
 
-local function php_view_references(client)
-    php_view_var(client, vim.lsp.buf.references, function(word)
+local function phpViewReferences(client)
+    phpViewVar(client, vim.lsp.buf.references, function(word)
         local hits = rg("'" .. word .. "'\\s*=>", client.root_dir .. '/controllers')
         vim.list_extend(hits, rg('\\$' .. word .. '\\b', client.root_dir .. '/views'))
-        show_hits(word, hits)
+        showHits(word, hits)
     end)
 end
 
@@ -99,28 +99,28 @@ vim.api.nvim_create_autocmd('LspAttach', {
         map('n', '<F4>', vim.lsp.buf.code_action)
 
         if client.name == 'phpls' then
-            map('n', 'gd', function() php_view_definition(client) end)
-            map('n', 'gr', function() php_view_references(client) end)
+            map('n', 'gd', function() phpViewDefinition(client) end)
+            map('n', 'gr', function() phpViewReferences(client) end)
         end
 
         if client:supports_method('textDocument/documentHighlight') then
-            local highlight_augroup = vim.api.nvim_create_augroup('my.lsp.highlight', { clear = false })
+            local highlightAugroup = vim.api.nvim_create_augroup('my.lsp.highlight', { clear = false })
             vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
                 buffer = buf,
-                group = highlight_augroup,
+                group = highlightAugroup,
                 callback = vim.lsp.buf.document_highlight,
             })
             vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
                 buffer = buf,
-                group = highlight_augroup,
+                group = highlightAugroup,
                 callback = vim.lsp.buf.clear_references,
             })
         end
 
-        local excluded_filetypes = { php = true, c = true, cpp = true }
+        local excludedFiletypes = { php = true, c = true, cpp = true }
         if not client:supports_method('textDocument/willSaveWaitUntil')
             and client:supports_method('textDocument/formatting')
-            and not excluded_filetypes[vim.bo[buf].filetype]
+            and not excludedFiletypes[vim.bo[buf].filetype]
         then
             vim.api.nvim_create_autocmd('BufWritePre', {
                 group = vim.api.nvim_create_augroup('my.lsp.format', { clear = false }),
@@ -195,7 +195,7 @@ vim.lsp.config['cssls'] = {
     },
 }
 
-local function php_view_diagnostics(err, result, ctx)
+local function phpViewDiagnostics(err, result, ctx)
     local client = vim.lsp.get_client_by_id(ctx.client_id)
     local root = client and client.root_dir
     if result and root and result.uri:find('/views/', 1, true) then
@@ -216,7 +216,7 @@ vim.lsp.config['phpls'] = {
     filetypes = { 'php' },
     root_markers = { 'composer.json', '.git', 'justfile' },
     capabilities = caps,
-    handlers = { ['textDocument/publishDiagnostics'] = php_view_diagnostics },
+    handlers = { ['textDocument/publishDiagnostics'] = phpViewDiagnostics },
     settings = {
         intelephense = {
             files = {

@@ -17,8 +17,8 @@ vim.keymap.set("n", "<leader>fo", builtin.oldfiles)
 vim.keymap.set("n", "<leader>fq", builtin.quickfix)
 vim.keymap.set("n", "<leader>fh", builtin.help_tags, { desc = "Telescope help tags" })
 vim.keymap.set("n", "<leader>fm", function()
-  local action_set = require("telescope.actions.set")
-  local action_state = require("telescope.actions.state")
+  local actionSet = require("telescope.actions.set")
+  local actionState = require("telescope.actions.state")
   local apropos = require("telescope.make_entry").gen_from_apropos({ sections = { "ALL" } })
   builtin.man_pages({
     sections = { "ALL" },
@@ -40,15 +40,15 @@ vim.keymap.set("n", "<leader>fm", function()
       end
       return entry
     end,
-    attach_mappings = function(prompt_bufnr)
-      action_set.select:replace(function()
-        local entry = action_state.get_selected_entry()
+    attach_mappings = function(promptBufnr)
+      actionSet.select:replace(function()
+        local entry = actionState.get_selected_entry()
         if not entry or type(entry.value) ~= "string" or entry.value == "" then return end
         local args = { entry.value }
         if entry.section and entry.section ~= "" then
           table.insert(args, 1, entry.section)
         end
-        actions.close(prompt_bufnr)
+        actions.close(promptBufnr)
         vim.cmd.Man({ args = args, mods = { hide = true } })
       end)
       return true

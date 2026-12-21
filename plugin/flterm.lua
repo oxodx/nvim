@@ -8,7 +8,7 @@ local state = {
     }
 }
 
-local function open_floating_terminal(opts)
+local function openFloatingTerminal(opts)
     opts = opts or {}
     local width = opts.width or math.floor(vim.o.columns * 0.8)
     local height = opts.height or math.floor(vim.o.lines * 0.8)
@@ -39,9 +39,9 @@ local function open_floating_terminal(opts)
     return { buf = buf, win = win }
 end
 
-local toggle_terminal = function()
+local toggleTerminal = function()
     if not vim.api.nvim_win_is_valid(state.floating.win) then
-        state.floating = open_floating_terminal({ buf = state.floating.buf });
+        state.floating = openFloatingTerminal({ buf = state.floating.buf });
         if vim.bo[state.floating.buf].buftype ~= "terminal" then
             vim.cmd.terminal()
             vim.cmd("startinsert!")
@@ -51,5 +51,5 @@ local toggle_terminal = function()
     end
 end
 
-vim.api.nvim_create_user_command("Flterm", toggle_terminal, {})
+vim.api.nvim_create_user_command("Flterm", toggleTerminal, {})
 vim.api.nvim_set_keymap('n', '<leader>ft', [[:Flterm<CR>]], { noremap = true, silent = true })

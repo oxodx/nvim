@@ -1,4 +1,4 @@
-local function case_directive(transform)
+local function caseDirective(transform)
     return function(match, _, bufnr, pred, metadata)
         local id = pred[2]
         if type(id) ~= "number" then return end
@@ -10,8 +10,8 @@ local function case_directive(transform)
         metadata[id].text = transform(text)
     end
 end
-vim.treesitter.query.add_directive("downcase!", case_directive(string.lower), { force = true })
-vim.treesitter.query.add_directive("upcase!", case_directive(string.upper), { force = true })
+vim.treesitter.query.add_directive("downcase!", caseDirective(string.lower), { force = true })
+vim.treesitter.query.add_directive("upcase!", caseDirective(string.upper), { force = true })
 
 vim.treesitter.language.register("tsx", "typescriptreact")
 
@@ -22,7 +22,7 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 -- smallest @function.outer / @function.inner range containing the cursor.
-local function select_function(capture)
+local function selectFunction(capture)
     local bufnr = vim.api.nvim_get_current_buf()
     local ok, parser = pcall(vim.treesitter.get_parser, bufnr)
     if not ok or not parser then return end
@@ -40,29 +40,29 @@ local function select_function(capture)
 
     local best, best_size
     for _, match in query:iter_matches(root, bufnr, 0, -1, { all = true }) do
-        local min_sr, min_sc, max_er, max_ec
+        local startRow, startCol, endRow, endCol
         for id, nodes in pairs(match) do
             if query.captures[id] == capture then
                 if type(nodes) ~= "table" then nodes = { nodes } end
                 for _, node in ipairs(nodes) do
                     local sr, sc, er, ec = node:range()
-                    if not min_sr or sr < min_sr or (sr == min_sr and sc < min_sc) then
-                        min_sr, min_sc = sr, sc
+                    if not startRow or sr < startRow or (sr == startRow and sc < startCol) then
+                        startRow, startCol = sr, sc
                     end
-                    if not max_er or er > max_er or (er == max_er and ec > max_ec) then
-                        max_er, max_ec = er, ec
+                    if not endRow or er > endRow or (er == endRow and ec > endCol) then
+                        endRow, endCol = er, ec
                     end
                 end
             end
         end
-        if min_sr then
-            local contains = (min_sr < crow or (min_sr == crow and min_sc <= ccol))
-                and (max_er > crow or (max_er == crow and max_ec >= ccol))
+        if startRow then
+            local contains = (startRow < crow or (startRow == crow and startCol <= ccol))
+                and (endRow > crow or (endRow == crow and endCol >= ccol))
             if contains then
-                local size = (max_er - min_sr) * 1e6 + (max_ec - min_sc)
+                local size = (endRow - startRow) * 1e6 + (endCol - startCol)
                 if not best_size or size < best_size then
                     best_size = size
-                    best = { min_sr, min_sc, max_er, max_ec }
+                    best = { startRow, startCol, endRow, endCol }
                 end
             end
         end
@@ -82,8 +82,8 @@ local function select_function(capture)
     vim.api.nvim_win_set_cursor(0, { er + 1, math.max(0, ec - 1) })
 end
 
-vim.keymap.set({ "x", "o" }, "af", function() select_function("function.outer") end,
+vim.keymap.set({ "x", "o" }, "af", function() selectFunction("function.outer") end,
     { desc = "around function" })
-vim.keymap.set({ "x", "o" }, "if", function() select_function("function.inner") end,
+vim.keymap.set({ "x", "o" }, "if", function() selectFunction("function.inner") end,
     { desc = "inside function" })
 

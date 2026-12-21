@@ -1,4 +1,4 @@
-local function reformat_parenthesized_content()
+local function reformatParenthesizedContent()
     local bufnr = vim.api.nvim_get_current_buf()
     local row = vim.api.nvim_win_get_cursor(0)[1]
     local line = vim.api.nvim_buf_get_lines(bufnr, row - 1, row, false)[1]
@@ -21,21 +21,21 @@ local function reformat_parenthesized_content()
         return
     end
 
-    local new_lines = {}
-    table.insert(new_lines, prefix .. "(")
+    local newLines = {}
+    table.insert(newLines, prefix .. "(")
     for i, part in ipairs(parts) do
         if i < #parts then
-            table.insert(new_lines, "        " .. part .. ",")
+            table.insert(newLines, "        " .. part .. ",")
         else
-            table.insert(new_lines, "        " .. part)
+            table.insert(newLines, "        " .. part)
         end
     end
-    table.insert(new_lines, "    )" .. suffix)
+    table.insert(newLines, "    )" .. suffix)
 
-    vim.api.nvim_buf_set_lines(bufnr, row - 1, row, false, new_lines)
+    vim.api.nvim_buf_set_lines(bufnr, row - 1, row, false, newLines)
 end
 
 vim.keymap.set("n", "<leader>qq", function()
-    reformat_parenthesized_content()
+    reformatParenthesizedContent()
 end)
 

@@ -1,7 +1,7 @@
 local cmp = require("cmp")
-local has_lsp, cmp_lsp = pcall(require, "cmp_nvim_lsp")
-if has_lsp then
-  cmp_lsp.setup()
+local hasLsp, cmpLsp = pcall(require, "cmp_nvim_lsp")
+if hasLsp then
+  cmpLsp.setup()
 else
   vim.notify("cmp-nvim-lsp unavailable. LSP completion disabled.", vim.log.levels.WARN)
 end

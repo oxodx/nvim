@@ -10,7 +10,7 @@
 --   <leader>tu  unhide
 
 local M = { enabled = true }
-local ctx_buf, ctx_win
+local ctxBuf, ctxWin
 
 local CONTEXT_TYPES = {
     -- C / PHP
@@ -33,38 +33,38 @@ local CONTEXT_TYPES = {
     function_expression = true,
 }
 
-local function close_ctx()
-    if ctx_win and vim.api.nvim_win_is_valid(ctx_win) then
-        vim.api.nvim_win_close(ctx_win, true)
+local function closeCtx()
+    if ctxWin and vim.api.nvim_win_is_valid(ctxWin) then
+        vim.api.nvim_win_close(ctxWin, true)
     end
-    ctx_win = nil
+    ctxWin = nil
 end
 
-local function update_ctx()
-    if not M.enabled then close_ctx() return end
+local function updateCtx()
+    if not M.enabled then closeCtx() return end
 
     local bufnr = vim.api.nvim_get_current_buf()
     local node = vim.treesitter.get_node()
-    if not node then close_ctx() return end
+    if not node then closeCtx() return end
 
     while node and not CONTEXT_TYPES[node:type()] do
         node = node:parent()
     end
-    if not node then close_ctx() return end
+    if not node then closeCtx() return end
 
     local sr = node:start()
-    local top_visible = vim.fn.line("w0") - 1
-    if sr >= top_visible then close_ctx() return end
+    local topVisible = vim.fn.line("w0") - 1
+    if sr >= topVisible then closeCtx() return end
 
     local lines = vim.api.nvim_buf_get_lines(bufnr, sr, sr + 1, false)
-    if #lines == 0 then close_ctx() return end
+    if #lines == 0 then closeCtx() return end
 
-    if not ctx_buf or not vim.api.nvim_buf_is_valid(ctx_buf) then
-        ctx_buf = vim.api.nvim_create_buf(false, true)
-        vim.bo[ctx_buf].buftype = "nofile"
+    if not ctxBuf or not vim.api.nvim_buf_is_valid(ctxBuf) then
+        ctxBuf = vim.api.nvim_create_buf(false, true)
+        vim.bo[ctxBuf].buftype = "nofile"
     end
-    vim.api.nvim_buf_set_lines(ctx_buf, 0, -1, false, lines)
-    vim.bo[ctx_buf].filetype = vim.bo[bufnr].filetype
+    vim.api.nvim_buf_set_lines(ctxBuf, 0, -1, false, lines)
+    vim.bo[ctxBuf].filetype = vim.bo[bufnr].filetype
 
     local config = {
         relative = "win",
@@ -77,11 +77,11 @@ local function update_ctx()
         style = "minimal",
         zindex = 20,
     }
-    if ctx_win and vim.api.nvim_win_is_valid(ctx_win) then
-        vim.api.nvim_win_set_config(ctx_win, config)
+    if ctxWin and vim.api.nvim_win_is_valid(ctxWin) then
+        vim.api.nvim_win_set_config(ctxWin, config)
     else
-        ctx_win = vim.api.nvim_open_win(ctx_buf, false, config)
-        vim.wo[ctx_win].winhighlight = "Normal:OxContext,NormalFloat:OxContext"
+        ctxWin = vim.api.nvim_open_win(ctxBuf, false, config)
+        vim.wo[ctxWin].winhighlight = "Normal:OxContext,NormalFloat:OxContext"
     end
 end
 
@@ -90,21 +90,21 @@ vim.api.nvim_set_hl(0, "OxContext", { link = "NormalFloat", default = true })
 local group = vim.api.nvim_create_augroup("OxContext", { clear = true })
 vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI", "WinScrolled", "BufEnter" }, {
     group = group,
-    callback = update_ctx,
+    callback = updateCtx,
 })
 vim.api.nvim_create_autocmd({ "BufLeave", "WinLeave" }, {
     group = group,
-    callback = close_ctx,
+    callback = closeCtx,
 })
 
 vim.keymap.set("n", "<leader>th", function()
     M.enabled = false
-    close_ctx()
+    closeCtx()
 end, { desc = "Hide context header" })
 
 vim.keymap.set("n", "<leader>tu", function()
     M.enabled = true
-    update_ctx()
+    updateCtx()
 end, { desc = "Unhide context header" })
 
 return M
