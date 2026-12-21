@@ -107,7 +107,7 @@ Add lazy.nvim specs to `oxvim.plugins`, override core specs by name in `oxvim.bu
 
 Indent guides highlight the current Tree-sitter scope where supported. Set `oxvim.builtin.indentlines.options.scope.enabled = false` to keep the guides without scope highlighting.
 
-Pause after a leader key to see WhichKey suggestions, or use `Space ?` to browse mappings. Keys below use Normal mode unless marked otherwise. `Space ff` means press Space, then `f` twice.
+Pause after a leader key to see WhichKey suggestions, or use `Space ?` to browse mappings. WhichKey uses the classic preset with a single-border popup; customize its appearance in `oxvim.builtin.whichKey.options`. Keys below use Normal mode unless marked otherwise. `Space ff` means press Space, then `f` twice.
 
 | Key | Action |
 | --- | --- |
@@ -228,11 +228,23 @@ A fractional `size` sets the split size relative to the current window; `size = 
 | `F3` (Normal or Visual) | Format the buffer or selection asynchronously |
 | `F4` | Show code actions |
 
-Symbol and formatting shortcuts depend on the attached server. Format on save is off by default. Use `F3` for manual formatting.
+Symbol and formatting shortcuts depend on the attached server. Format on save is off by default. When enabled, OxVim uses the first attached formatting client accepted by `oxvim.formatOnSave.filter`. Set the filter in `config.lua` to choose a specific client, for example:
+
+```lua
+oxvim.formatOnSave.enabled = true
+oxvim.formatOnSave.pattern = "*.lua"
+oxvim.formatOnSave.filter = function(client)
+  return client.name == "lua_ls"
+end
+```
+
+This filter applies only to format on save. Use `F3` for manual formatting.
 
 ## Completion
 
 [nvim-cmp](lua/oxvim/core/cmp.lua) suggests language server results, LuaSnip snippets, paths and buffer words. Friendly Snippets supplies templates and lazydev adds Lua module suggestions. Autopairs closes brackets and quotes. Completion also works in `:`, `/` and `?` prompts. Image filenames stay selectable without a file preview.
+
+OxVim also lists the optional `commit`, `vim-dadbot-completion`, and `cmp-tw2css` sources. They are inactive unless you install a plugin that provides them through `oxvim.plugins` in `config.lua`.
 
 | Insert mode | Action |
 | --- | --- |
