@@ -52,6 +52,7 @@ local corePlugins = {
     "mfussenegger/nvim-dap",
     enabled = oxvim.builtin.dap.active,
     dependencies = {
+      "mason-lspconfig.nvim",
       { "rcarriga/nvim-dap-ui", dependencies = { "nvim-neotest/nvim-nio" } },
     },
     keys = {
