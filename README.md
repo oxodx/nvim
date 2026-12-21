@@ -74,7 +74,7 @@ Press `Space o` to see OxVim commands in WhichKey.
 
 Save `config.lua` or press `Space rl` to reload the theme, formatting, custom keymaps, autocommands and plugin list. Set `oxvim.reloadConfigOnSave = false` for manual reloading. The `OxvimPreReload` and `OxvimPostReload` User events run before and after a successful reload. Restart Neovim for leader changes, loaded plugin setup or language server changes.
 
-[Key mappings](lua/oxvim/keymappings.lua) accept named modes like `normalMode` and short modes like `n`. Set a mapping to `false` to remove it. Use `OXVIM_CONFIG_DIR`, `OXVIM_RUNTIME_DIR` and `OXVIM_CACHE_DIR` to override the default directories.
+[Key mappings](lua/oxvim/keymappings.lua) accept named modes like `normalMode` and short modes like `n`. Set a mapping to `false` to remove it. Use `OXVIM_CONFIG_DIR`, `OXVIM_RUNTIME_DIR` and `OXVIM_CACHE_DIR` to override the default directories. Plugins calling `vim.fn.stdpath()` or `vim.api.nvim_call_function()` from Lua see the config and cache overrides. Neovim's `stdpath("data")` is unchanged.
 
 Run `:Alpha` to reopen the startup dashboard. Set `oxvim.builtin.alpha.active = false` to disable it. The same switch works for `bufferline`, `breadcrumbs`, `terminal`, `dap`, `illuminate`, `indentlines` and `bigfile`. Tokyo Night remains the default. Set `oxvim.colorscheme` to `"lunar"` or `"onedarker"` to try the other bundled themes.
 

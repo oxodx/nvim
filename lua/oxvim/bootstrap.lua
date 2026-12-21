@@ -15,8 +15,11 @@ _G.requireClean = modules.requireClean
 _G.requireSafe = modules.requireSafe
 _G.reload = modules.reload
 
+local callFunction = vim.api.nvim_call_function
+
 local function resolveDir(kind, fallback)
-  return vim.env["OXVIM_" .. kind .. "_DIR"] or vim.call("stdpath", fallback)
+  return vim.env["OXVIM_" .. kind .. "_DIR"]
+    or callFunction("stdpath", { fallback })
 end
 
 function _G.getRuntimeDir()
@@ -36,11 +39,20 @@ function M:init(baseDir)
   self.packDir = joinPaths(self.runtimeDir, "site", "pack")
   self.lazyInstallDir = joinPaths(self.packDir, "lazy", "opt", "lazy.nvim")
 
-  vim.fn.stdpath = function(what)
-    if what == "cache" then
-      return _G.getCacheDir()
+  -- Keep data native: OxVim's runtime override only relocates its own packages.
+  local stdpathOverrides = { config = getConfigDir, cache = getCacheDir }
+  vim.api.nvim_call_function = function(fn, args)
+    if fn == "stdpath" and type(args) == "table" and #args == 1 then
+      local resolve = stdpathOverrides[args[1]]
+      if resolve then
+        return resolve()
+      end
     end
-    return vim.call("stdpath", what)
+    return callFunction(fn, args)
+  end
+
+  vim.fn.stdpath = function(...)
+    return vim.api.nvim_call_function("stdpath", { ... })
   end
 
   function _G.getNeovimBaseDir()
@@ -79,8 +91,8 @@ function M:setupRuntimePaths(baseDir)
 
   ---@type vim.Option
   local rtp = vim.opt.rtp
-  local data = vim.call("stdpath", "data")
-  local config = vim.call("stdpath", "config")
+  local data = callFunction("stdpath", { "data" })
+  local config = callFunction("stdpath", { "config" })
 
   rtp:remove(joinPaths(data, "site"))
   rtp:remove(joinPaths(data, "site", "after"))
