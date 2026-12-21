@@ -1,11 +1,9 @@
 return {
   {
-    "Mofiqul/vscode.nvim",
+    "folke/tokyonight.nvim",
     priority = 1000,
-    opts = { style = "dark", italic_comments = false },
-    config = function(_, opts)
-      require("vscode").setup(opts)
-      vim.cmd.colorscheme("vscode")
+    config = function()
+      vim.cmd.colorscheme("tokyonight-night")
     end,
   },
   { "b0o/schemastore.nvim", lazy = true },

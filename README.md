@@ -14,7 +14,7 @@
 
 ---
 
-I like VS Code’s layout and Vim’s editing. This is the setup I use across my machines: the VS Code dark palette, an Explorer on the left, file tabs up top, breadcrumbs in the statusline, and a terminal one shortcut away. **Space** is the leader key. Press `Space Space` for the command palette, `Space ff` to find a file, or `Space fg` to search the project as you type.
+I like VS Code’s layout and Vim’s editing. This is the setup I use across my machines: Tokyo Night, an Explorer on the left, file tabs up top, breadcrumbs in the statusline, and a terminal one shortcut away. **Space** is the leader key. Press `Space Space` for the command palette, `Space ff` to find a file, or `Space fg` to search the project as you type.
 
 [Setup](#setup) · [Editing](#editing) · [Search and navigation](#search-and-navigation) · [Build and terminal](#build-and-terminal) · [Diagnostics and LSP](#diagnostics-and-lsp) · [Completion](#completion) · [Language servers](#language-servers)
 
@@ -54,7 +54,7 @@ I edit the Lua files directly and restart Neovim. The old `config.lua` override 
 | [lsp/init.lua](lua/oxvim/lsp/init.lua) | Language server settings and shortcuts |
 | [lsp/format.lua](lua/oxvim/lsp/format.lua) | Format on save |
 
-I use [vscode.nvim](https://github.com/Mofiqul/vscode.nvim) for the dark theme. Plugin setups that need more than a few options live under [core/](lua/oxvim/core/).
+I use [Tokyo Night](https://github.com/folke/tokyonight.nvim) in its Night variant. Plugin setups that need more than a few options live under [core/](lua/oxvim/core/).
 
 ## Editing
 
