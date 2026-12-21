@@ -105,6 +105,8 @@ Add lazy.nvim specs to `oxvim.plugins`, override core specs by name in `oxvim.bu
 
 [Indentation](lua/oxvim/core/autocmds.lua) uses two spaces even when a filetype plugin or EditorConfig requests another width. Makefiles keep literal tabs for recipes.
 
+Indent guides highlight the current Tree-sitter scope where supported. Set `oxvim.builtin.indentlines.options.scope.enabled = false` to keep the guides without scope highlighting.
+
 Pause after a leader key to see WhichKey suggestions, or use `Space ?` to browse mappings. Keys below use Normal mode unless marked otherwise. `Space ff` means press Space, then `f` twice.
 
 | Key | Action |
