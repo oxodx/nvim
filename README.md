@@ -3,7 +3,7 @@
 </div>
 
 <p align="center">
-  <b>oxod's neovim configuration.</b>
+  <b>oxod's Neovim config</b>
 </p>
 
 <p align="center">
@@ -14,28 +14,22 @@
 
 ---
 
-I like VS Code’s layout and Vim’s editing. This is the setup I use across my machines: Tokyo Night, an Explorer on the left, file tabs up top, breadcrumbs in the statusline, and a terminal one shortcut away. **Space** is the leader key. Press `Space Space` for the command palette, `Space ff` to find a file, or `Space fg` to search the project as you type.
+A focused Neovim workspace built around a familiar IDE layout: Tokyo Night, an Explorer sidebar, buffer tabs, LSP breadcrumbs, project-wide search, and terminals that stay close at hand. The configuration is intentionally direct—plugins and behavior are defined in Lua rather than hidden behind a framework.
 
-[Setup](#setup) · [Editing](#editing) · [Search and navigation](#search-and-navigation) · [Build and terminal](#build-and-terminal) · [Diagnostics and LSP](#diagnostics-and-lsp) · [Completion](#completion) · [Language servers](#language-servers)
+[Setup](#setup) · [Configuration](#configuration) · [Editing](#editing) · [Navigation](#search-and-navigation) · [Git](#git) · [Build and terminal](#build-and-terminal) · [LSP](#diagnostics-and-lsp) · [Completion](#completion) · [Servers](#language-servers)
 
 ## Setup
 
-Start with Neovim 0.12 or newer, Git and ripgrep (`rg`). If you already have a Neovim config, back it up before cloning.
+Requires Neovim 0.12+, Git, and `rg`; a Nerd Font is recommended for the icon set.
 
 ```sh
 git clone https://github.com/oxodx/nvim.git ~/.config/nvim
 nvim
 ```
 
-On first launch, [init.lua](init.lua) bootstraps [folke/lazy.nvim](https://github.com/folke/lazy.nvim). Lazy downloads the plugins in [plugins.lua](lua/oxvim/plugins.lua) using the versions in [lazy-lock.json](lazy-lock.json). A Nerd Font supplies the file and diagnostic icons.
+[lazy.nvim](https://github.com/folke/lazy.nvim) bootstraps on first run. `:Lazy update` refreshes [the lockfile](lazy-lock.json); `:Lazy restore` reinstates its pinned revisions. `:Mason` installs language tools without taking precedence over system binaries.
 
-Open `:Lazy` to manage plugins. Use `:Lazy update` to update plugins and the lockfile, or `:Lazy restore` to return to the versions in the lockfile.
-
-Use `:Mason` to install language tools and `:checkhealth vim.lsp` to see which servers attach. Existing tools on your `PATH` take priority over Mason installs.
-
-[init.lua](init.lua) adds my [Tree-sitter queries](lua/oxvim/runtime/queries) to the runtime path.
-
-For native fuzzy matching, Telescope builds fzf with a C compiler and uses Make when available. Tree-sitter parser installation also needs the Tree-sitter CLI (0.26.1+), curl and tar. Install the parsers you use, then run `:TSUpdate` after updating nvim-treesitter.
+Telescope’s native fzf sorter needs a C compiler. Installing Tree-sitter parsers needs `tree-sitter` 0.26.1+, `curl`, and `tar`. Run `:TSUpdate` after updating nvim-treesitter.
 
 ```vim
 :TSInstall java groovy html css javascript typescript tsx json php
@@ -43,9 +37,9 @@ For native fuzzy matching, Telescope builds fzf with a C compiler and uses Make 
 
 ## Configuration
 
-I edit the Lua files directly and restart Neovim. The old `config.lua` override file is no longer loaded.
+Configuration is kept in the Lua files below and applied on startup.
 
-| File | What I change there |
+| File | Scope |
 | --- | --- |
 | [init.lua](init.lua) | Leader key and startup |
 | [options.lua](lua/oxvim/options.lua) | Editor options and diagnostics |
@@ -54,7 +48,7 @@ I edit the Lua files directly and restart Neovim. The old `config.lua` override 
 | [lsp/init.lua](lua/oxvim/lsp/init.lua) | Language server settings and shortcuts |
 | [lsp/format.lua](lua/oxvim/lsp/format.lua) | Format on save |
 
-I use [Tokyo Night](https://github.com/folke/tokyonight.nvim) in its Night variant. Plugin setups that need more than a few options live under [core/](lua/oxvim/core/).
+Theme: [Tokyo Night](https://github.com/folke/tokyonight.nvim), Night variant. Larger plugin setups live under [core/](lua/oxvim/core/); local Tree-sitter queries are in [runtime/queries/](lua/oxvim/runtime/queries).
 
 ## Editing
 
@@ -64,7 +58,7 @@ I use [Tokyo Night](https://github.com/folke/tokyonight.nvim) in its Night varia
 
 The statusline is shared across splits and shows symbol breadcrumbs when the attached language server supports them. Indent guides highlight the current Tree-sitter scope where supported.
 
-Pause after a leader key to see WhichKey suggestions, or use `Space ?` to browse mappings. Keys below use Normal mode unless marked otherwise. `Space ff` means press Space, then `f` twice.
+Leader is `Space`. `Space ?` opens WhichKey. Mappings are Normal mode unless noted.
 
 | Key | Action |
 | --- | --- |
@@ -92,7 +86,7 @@ Pause after a leader key to see WhichKey suggestions, or use `Space ?` to browse
 
 ### File sidebar
 
-Press `Space e` to load and toggle [nvim-tree](lua/oxvim/plugins.lua) on the left. Press `Space E` to open the sidebar and focus the current file, changing the tree root if needed. `Space cd` still opens the built-in netrw explorer (`:Ex`).
+`Space e` toggles [nvim-tree](lua/oxvim/plugins.lua); `Space E` reveals the current file. `Space cd` opens netrw (`:Ex`).
 
 | Key in the sidebar | Action |
 | --- | --- |
@@ -139,7 +133,7 @@ Gitsigns marks changes next to line numbers. Fugitive provides `:Git` for reposi
 
 [Terminal mappings](lua/oxvim/core/terminal.lua) keep separate shells for the bottom split, side split, and float. Debugging C, C++, and Rust requires a DAP-capable GDB on your `PATH`. Press `F5` and select a compiled executable with debug symbols.
 
-`Space cc` saves the file and prompts for a compile command. The first suggestion uses `gcc -Wall`. A failed build opens quickfix. A successful build prompts for a run command and opens it in a terminal split. Both prompts remember the last command for the session.
+`Space cc` saves and prompts for a compile command (`gcc -Wall` by default). Build errors go to quickfix; a successful build prompts for a run command and opens it in a terminal split. Both prompts retain the last command for the session.
 
 | Key | Action |
 | --- | --- |
@@ -189,7 +183,7 @@ The optional `commit`, `vim-dadbot-completion`, and `cmp-tw2css` sources are ina
 | `Enter` / `Ctrl-e` | Accept the selected item or dismiss the menu |
 | `Ctrl-f` / `Ctrl-u` | Scroll documentation down or up |
 
-**Java and Groovy.** Type `ArrayLis` in Java, select `ArrayList` from `java.util` and press Enter. Completion applies the import when the server supplies it. The same workflow works in Groovy and Groovy-based `.gradle` scripts.
+**Java and Groovy.** Completion applies server-supplied imports in Java, Groovy, and Groovy-based Gradle scripts.
 
 **Markdown.** Marksman handles links and navigation. The HTML server supplies tag and attribute completion without formatting the Markdown file. HTML highlighting requires the HTML Tree-sitter parser. Use Enter, `o` or `O` to continue bullets and block quotes.
 
