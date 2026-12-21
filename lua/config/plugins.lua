@@ -26,25 +26,20 @@ local corePlugins = {
   "captbaritone/better-indent-support-for-php-with-html",
 }
 
-local defaultSnapshotPath = joinPaths(getNeovimBaseDir(), "snapshots",
-  "default.json")
-local content = vim.fn.readfile(defaultSnapshotPath)
-local defaultSha1 = assert(vim.fn.json_decode(content))
-
-local getShortName = function(longName)
-  local name = longName:sub(-4) == ".git" and longName:sub(1, -5) or longName
-  local slash = name:reverse():find("/", 1, true)
-  return slash and name:sub(#name - slash + 2) or longName:gsub("%W+", "_")
+-- Without an optional snapshot, lazy.nvim manages revisions via its lockfile.
+local snapshotPath = joinPaths(getNeovimBaseDir(), "snapshots", "default.json")
+if vim.env.NEOVIM_DEV_MODE or vim.fn.filereadable(snapshotPath) == 0 then
+  return corePlugins
 end
 
-local getDefaultSha1 = function(spec)
-  local shortName = getShortName(spec[1])
-  return defaultSha1[shortName] and defaultSha1[shortName].commit
-end
-
-if not vim.env.NEOVIM_DEV_MODE then
-  for _, spec in ipairs(corePlugins) do
-    spec["commit"] = getDefaultSha1(spec)
+local snapshot = vim.json.decode(table.concat(vim.fn.readfile(snapshotPath), "\n"))
+for index, spec in ipairs(corePlugins) do
+  local plugin = type(spec) == "string" and { spec } or spec
+  local name = plugin.name or vim.fs.basename(plugin[1]):gsub("%.git$", "")
+  local revision = snapshot[name]
+  if revision and revision.commit then
+    plugin.commit = revision.commit
+    corePlugins[index] = plugin
   end
 end
 
