@@ -58,13 +58,13 @@ function M:load(configPath)
     vim.g.mapleader = oxvim.leader == "space" and " " or oxvim.leader
     vim.g.maplocalleader = vim.g.mapleader
   end
-  log.setup()
   settings.loadDiagnostics()
   return true
 end
 
 ---Apply mappings after plugin setup so user mappings take precedence.
 function M:apply()
+  log.setup()
   local group = vim.api.nvim_create_augroup("oxvim.config", { clear = true })
   if oxvim.reloadConfigOnSave then
     vim.api.nvim_create_autocmd("BufWritePost", {
@@ -95,7 +95,7 @@ function M:reload()
     if not self:load(self.configPath) then return end
     self:apply()
     require("oxvim.pluginLoader").reload(nil, false)
-    vim.cmd.runtime "after/plugin/colors.lua"
+    require("oxvim.core.theme").setup()
     vim.api.nvim_exec_autocmds("User", { pattern = "OxvimPostReload" })
   end)
 end

@@ -1,13 +1,25 @@
 local M = {}
 local notify = vim.notify
-local logger = vim.log.new and vim.log.new { name = "oxvim" } or vim.lsp.log
+local core = require "oxvim.core.log"
+local fallback = vim.log.new and vim.log.new { name = "oxvim" } or vim.lsp.log
+local active
+local logger = {}
+for _, name in ipairs({ "trace", "debug", "info", "warn", "error" }) do
+  logger[name] = function(msg, event)
+    if active then return active[name](active, msg, event) end
+    return fallback[name](msg)
+  end
+end
 local mapping
 
 function M.open()
   local viewer = oxvim.log.viewer
   local layout = viewer.layoutConfig
-  local path = logger.filename or vim.lsp.log.get_filename()
+  local path = active and core:getPath() or fallback.filename or vim.lsp.log.get_filename()
   if vim.fn.filereadable(path) == 0 then vim.fn.writefile({}, path) end
+  if #vim.api.nvim_list_uis() == 0 then
+    return vim.cmd.view(vim.fn.fnameescape(path))
+  end
   local cmd = vim.fn.executable(viewer.cmd) == 1 and { viewer.cmd, path }
     or { "less", "+F", path }
 
@@ -38,7 +50,8 @@ end
 
 function M.setup()
   local level = vim.log.levels[oxvim.log.level:upper()] or vim.log.levels.ERROR
-  if logger.filename then logger.level = level end
+  active = core:init()
+  if fallback.filename then fallback.level = level end
   if mapping and mapping ~= "" then pcall(vim.keymap.del, "n", mapping) end
   mapping = oxvim.log.viewer.layoutConfig.openMapping
   if mapping ~= "" then vim.keymap.set("n", mapping, M.open) end
