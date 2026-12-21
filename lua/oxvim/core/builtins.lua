@@ -17,9 +17,17 @@ local modules = {
 -- Build defaults before config.lua runs, without loading plugin code.
 function M.config()
   local builtin = {
-    illuminate = { active = true, options = { delay = 100 } },
+    illuminate = {
+      active = true,
+      event = "User FileOpened",
+      options = { delay = 100 },
+    },
     luasnip = { sources = { friendlySnippets = true } },
-    bigfile = { active = true, config = { maxBytes = 2 * 1024 * 1024 } },
+    bigfile = {
+      active = true,
+      event = { "FileReadPre", "BufReadPre" },
+      config = { maxBytes = 2 * 1024 * 1024 },
+    },
   }
   for _, name in ipairs(modules) do
     builtin[name] = require("oxvim.core." .. name).config()

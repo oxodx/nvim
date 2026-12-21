@@ -1,7 +1,11 @@
 local M = {}
 
 function M.config()
-  return { active = true, options = { header = { "O X V I M" } } }
+  return {
+    active = true,
+    event = "VimEnter",
+    options = { header = { "O X V I M" } },
+  }
 end
 
 function M.setup(_, opts)

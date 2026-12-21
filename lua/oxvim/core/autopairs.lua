@@ -1,7 +1,7 @@
 local M = {}
 
 function M.config()
-  return { active = true, options = {} }
+  return { active = true, event = "InsertEnter", options = {} }
 end
 
 function M.setup(_, opts)

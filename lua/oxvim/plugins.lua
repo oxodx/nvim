@@ -16,14 +16,14 @@ local corePlugins = {
   {
     "akinsho/bufferline.nvim",
     branch = "main",
-    event = "VimEnter",
+    event = oxvim.builtin.bufferline.event,
     enabled = oxvim.builtin.bufferline.active,
     opts = oxvim.builtin.bufferline.options,
   },
   {
     "goolord/alpha-nvim",
     cmd = "Alpha",
-    event = "VimEnter",
+    event = oxvim.builtin.alpha.event,
     enabled = oxvim.builtin.alpha.active and #vim.api.nvim_list_uis() > 0,
     opts = oxvim.builtin.alpha.options,
     config = require("oxvim.core.alpha").setup,
@@ -99,7 +99,7 @@ local corePlugins = {
   {
     "RRethy/vim-illuminate",
     enabled = oxvim.builtin.illuminate.active,
-    event = "User FileOpened",
+    event = oxvim.builtin.illuminate.event,
     config = function()
       require("illuminate").configure(oxvim.builtin.illuminate.options)
     end,
@@ -108,13 +108,13 @@ local corePlugins = {
     "lukas-reineke/indent-blankline.nvim",
     main = "ibl",
     enabled = oxvim.builtin.indentlines.active,
-    event = "User FileOpened",
+    event = oxvim.builtin.indentlines.event,
     opts = oxvim.builtin.indentlines.options,
   },
   {
     "lunarvim/bigfile.nvim",
     enabled = oxvim.builtin.bigfile.active,
-    event = { "FileReadPre", "BufReadPre" },
+    event = oxvim.builtin.bigfile.event,
     opts = {
       filesize = oxvim.builtin.bigfile.config.maxBytes / (1024 * 1024),
       features = { "illuminate", "lsp", "treesitter", "syntax" },
@@ -131,7 +131,7 @@ local corePlugins = {
   { "brenoprata10/nvim-highlight-colors", opts = {} },
   {
     "folke/which-key.nvim",
-    event = "VeryLazy",
+    event = oxvim.builtin.whichKey.event,
     cmd = "WhichKey",
     keys = {
       {
@@ -205,7 +205,7 @@ local corePlugins = {
   },
   {
     "windwp/nvim-autopairs",
-    event = "InsertEnter",
+    event = oxvim.builtin.autopairs.event,
     enabled = oxvim.builtin.autopairs.active,
     opts = oxvim.builtin.autopairs.options,
     config = require("oxvim.core.autopairs").setup,
@@ -272,7 +272,7 @@ local corePlugins = {
   },
   {
     "nvim-tree/nvim-tree.lua",
-    event = "User DirOpened",
+    event = oxvim.builtin.nvimtree.event,
     cmd = { "NvimTreeToggle", "NvimTreeFindFile", "NvimTreeOpen" },
     keys = {
       { "<leader>e", "<cmd>NvimTreeToggle<CR>", desc = "Toggle file tree" },

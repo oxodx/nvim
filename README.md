@@ -88,7 +88,14 @@ oxvim.builtin.alpha.options.header = { "OxVim" }
 oxvim.builtin.autopairs.active = false
 ```
 
-The `User FileOpened` and `User DirOpened` events fire once per session on the first named file and directory respectively. Use them as lazy.nvim triggers for extra plugins. The event data includes `buf` and `path`.
+To change when a built-in plugin loads, set `oxvim.builtin.<name>.event` in `config.lua` and restart Neovim. This accepts a lazy.nvim event string or list and is available for `alpha`, `autopairs`, `bigfile`, `bufferline`, `illuminate`, `indentlines`, `nvimtree`, and `whichKey`. Other triggers, such as commands and keys, still work.
+
+```lua
+oxvim.builtin.bufferline.event = "VeryLazy"
+oxvim.builtin.indentlines.event = { "BufReadPost", "BufNewFile" }
+```
+
+The `User FileOpened` and `User DirOpened` events fire once per session on the first named file and directory respectively. Use them as lazy.nvim triggers for built-in or extra plugins. The event data includes `buf` and `path`.
 
 Add lazy.nvim specs to `oxvim.plugins`, override core specs by name in `oxvim.builtin`, and set native LSP overrides by server name in `oxvim.lang`. Use `:OxvimLog` to open the log.
 
