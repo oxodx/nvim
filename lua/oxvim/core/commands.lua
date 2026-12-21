@@ -45,7 +45,50 @@ local function toggleFormat()
   vim.notify("Format on save " .. (format.enabled and "enabled" or "disabled"))
 end
 
+local function pickTheme()
+  vim.ui.select({ "tokyonight", "lunar", "onedarker" }, {
+    prompt = "OxVim theme (this session)",
+  }, function(theme)
+    if not theme then
+      return
+    end
+    local previous = oxvim.colorscheme
+    oxvim.colorscheme = theme
+    local ok, err = pcall(require("oxvim.core.theme").setup)
+    if not ok then
+      oxvim.colorscheme = previous
+      vim.notify(tostring(err), vim.log.levels.ERROR)
+    end
+  end)
+end
+
+local function showHub()
+  local actions = {
+    { "Find a file", "Telescope find_files" },
+    { "Browse recent files", "Telescope oldfiles" },
+    { "Browse keymaps", "Telescope keymaps" },
+    { "Choose a theme", "OxvimTheme" },
+    { "Install language tools", "Mason" },
+    { "Manage plugins", "Lazy" },
+    { "Check OxVim health", "checkhealth oxvim" },
+    { "Edit configuration", "OxvimConfig" },
+    { "Reload configuration", "OxvimReload" },
+  }
+  vim.ui.select(actions, {
+    prompt = "OxVim command center",
+    format_item = function(action)
+      return action[1]
+    end,
+  }, function(action)
+    if action then
+      vim.cmd(action[2])
+    end
+  end)
+end
+
 M.defaults = {
+  Oxvim = { showHub, "Open the OxVim command center" },
+  OxvimTheme = { pickTheme, "Choose a bundled theme for this session" },
   PluginsReload = {
     function()
       pluginLoader.reload()

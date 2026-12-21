@@ -63,7 +63,7 @@ oxvim.formatOnSave.pattern = "*.lua"
 oxvim.keys.normalMode["<leader>ol"] = "<cmd>OxvimLog<CR>"
 ```
 
-Press `Space o` to see OxVim commands in WhichKey.
+Press `Space oo` (or run `:Oxvim`) to open the command center for files, keymaps, themes, plugin management, and configuration. It’s also available from the startup dashboard. Run `:checkhealth oxvim` to check your setup and see which optional tools are available. Press `Space o` and pause to see individual OxVim shortcuts in WhichKey.
 
 | Shortcut | Command | Action |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Save `config.lua` or press `Space rl` to reload the theme, formatting, custom ke
 
 [Key mappings](lua/oxvim/keymappings.lua) accept named modes like `normalMode` and short modes like `n`. Set a mapping to `false` to remove it. Use `OXVIM_CONFIG_DIR`, `OXVIM_RUNTIME_DIR` and `OXVIM_CACHE_DIR` to override the default directories. Plugins calling `vim.fn.stdpath()` or `vim.api.nvim_call_function()` from Lua see the config and cache overrides. Neovim's `stdpath("data")` is unchanged.
 
-Run `:Alpha` to reopen the startup dashboard. Set `oxvim.builtin.alpha.active = false` to disable it. The same switch works for `bufferline`, `breadcrumbs`, `terminal`, `dap`, `illuminate`, `indentlines` and `bigfile`. Tokyo Night remains the default. Set `oxvim.colorscheme` to `"lunar"` or `"onedarker"` to try the other bundled themes.
+Run `:Alpha` to reopen the startup dashboard. Set `oxvim.builtin.alpha.active = false` to disable it. The same switch works for `bufferline`, `breadcrumbs`, `terminal`, `dap`, `illuminate`, `indentlines` and `bigfile`. The dashboard header, buttons, and footer are configurable under `oxvim.builtin.alpha.options`. Tokyo Night remains the default. Press `Space ot` (or run `:OxvimTheme`) to try a bundled theme until the next config reload or restart. Set `oxvim.colorscheme` in `config.lua` to keep your choice.
 
 JSON completion uses SchemaStore with `jsonls`. Debugging C, C++ and Rust requires a DAP-capable GDB on your PATH. Press `F5` and select a compiled executable with debug symbols.
 
@@ -104,6 +104,8 @@ Add lazy.nvim specs to `oxvim.plugins`, override core specs by name in `oxvim.bu
 [Editor defaults](lua/oxvim/config/settings.lua) include relative line numbers, mouse support, smart-case search, persistent undo and a guide at column 80. Wrapping is off by default. Undo files and ShaDa history live in the Neovim cache directory. Yanks flash briefly, and visible whitespace marks tabs (`»`), trailing spaces (`·`) and nonbreaking spaces (`␣`).
 
 [Indentation](lua/oxvim/core/autocmds.lua) uses two spaces even when a filetype plugin or EditorConfig requests another width. Makefiles keep literal tabs for recipes.
+
+The statusline is shared across splits. Set `oxvim.builtin.lualine.options.options.globalstatus = false` to restore one statusline per window.
 
 Indent guides highlight the current Tree-sitter scope where supported. Set `oxvim.builtin.indentlines.options.scope.enabled = false` to keep the guides without scope highlighting.
 

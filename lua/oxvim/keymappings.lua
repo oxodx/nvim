@@ -116,6 +116,8 @@ local defaults = {
       "<cmd>OxvimReload<CR>",
       { desc = "Reload configuration" },
     },
+    ["<leader>oo"] = { "<cmd>Oxvim<CR>", { desc = "Open command center" } },
+    ["<leader>ot"] = { "<cmd>OxvimTheme<CR>", { desc = "Choose theme" } },
     ["<leader>oc"] = { "<cmd>OxvimConfig<CR>", { desc = "Edit configuration" } },
     ["<leader>oi"] = { "<cmd>OxvimInfo<CR>", { desc = "Show OxVim info" } },
     ["<leader>of"] = {
