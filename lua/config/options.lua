@@ -33,6 +33,23 @@ vim.opt.colorcolumn = "80"
 
 -- Clipboard
 vim.opt.clipboard:append("unnamedplus")
+local clipboardGroup = vim.api.nvim_create_augroup("hostClipboard", { clear = true })
+if vim.fn.has("clipboard") == 0 then
+  -- Send yanks to the terminal without requesting clipboard reads on paste.
+  vim.opt.clipboard:remove("unnamedplus")
+  local copyToHost = require("vim.ui.clipboard.osc52").copy("+")
+  vim.api.nvim_create_autocmd("TextYankPost", {
+    group = clipboardGroup,
+    callback = function()
+      local event = vim.v.event
+      if event.operator == "y" and event.regname == "" and #vim.api.nvim_list_uis() > 0 then
+        local lines = vim.deepcopy(event.regcontents)
+        if event.regtype == "V" then table.insert(lines, "") end
+        copyToHost(lines)
+      end
+    end,
+  })
+end
 
 -- Backspace
 vim.opt.backspace = "indent,eol,start"
