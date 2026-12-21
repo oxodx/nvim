@@ -1,10 +1,6 @@
 local cmp = require("cmp")
-local hasLsp, cmpLsp = pcall(require, "cmp_nvim_lsp")
-if hasLsp then
-  cmpLsp.setup()
-else
-  vim.notify("cmp-nvim-lsp unavailable. LSP completion disabled.", vim.log.levels.WARN)
-end
+local snippets = require("luasnip")
+
 -- Keep image paths selectable without opening the files for a text preview.
 local path = require("cmp_path")
 local resolve = path.resolve
@@ -15,7 +11,6 @@ function path:resolve(item, callback)
   if images[ext] then return callback(item) end
   return resolve(self, item, callback)
 end
-cmp.register_source("buffer", require("cmp_buffer"))
 
 -- Filter only the documentation popup, leaving completion edits untouched.
 local entry = require("cmp.entry")
@@ -39,6 +34,7 @@ function entry:get_documentation()
 end
 
 cmp.setup({
+  snippet = { expand = function(args) snippets.lsp_expand(args.body) end },
   preselect = cmp.PreselectMode.Item,
   completion = {
     completeopt = "menu,menuone,noinsert",
@@ -65,16 +61,30 @@ cmp.setup({
     ["<C-f>"] = cmp.mapping.scroll_docs(4),
     ["<C-u>"] = cmp.mapping.scroll_docs(-4),
     ["<Tab>"] = cmp.mapping(function(fallback)
-      if cmp.visible() then cmp.select_next_item() else fallback() end
+      if cmp.visible() then cmp.select_next_item()
+      elseif snippets.locally_jumpable(1) then snippets.jump(1)
+      else fallback() end
     end, { "i", "s" }),
-    ["<S-Tab>"] = cmp.mapping(function()
-      if cmp.visible() then cmp.select_prev_item() end
+    ["<S-Tab>"] = cmp.mapping(function(fallback)
+      if cmp.visible() then cmp.select_prev_item()
+      elseif snippets.locally_jumpable(-1) then snippets.jump(-1)
+      else fallback() end
     end, { "i", "s" }),
   }),
   sources = {
+    {name = "lazydev", group_index = 0},
     {name = "nvim_lsp"},
+    {name = "luasnip"},
     {name = "path"},
     {name = "buffer", keyword_length = 3},
   },
 })
 
+cmp.setup.cmdline({ "/", "?" }, {
+  mapping = cmp.mapping.preset.cmdline(),
+  sources = { { name = "buffer" } },
+})
+cmp.setup.cmdline(":", {
+  mapping = cmp.mapping.preset.cmdline(),
+  sources = cmp.config.sources({ { name = "path" } }, { { name = "cmdline" } }),
+})

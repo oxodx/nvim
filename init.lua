@@ -8,8 +8,8 @@ if not vim.tbl_contains(vim.opt.rtp:get(), baseDir) then
   vim.opt.rtp:prepend(baseDir)
 end
 
-if vim.fn.has "nvim-0.10" ~= 1 then
-  vim.notify("Please upgrade your Neovim base installation. This installation requires v0.10+", vim.log.levels.WARN)
+if vim.fn.has "nvim-0.12" ~= 1 then
+  vim.notify("Please upgrade your Neovim base installation. This installation requires v0.12+", vim.log.levels.WARN)
   vim.wait(5000, function()
     ---@diagnostic disable-next-line: redundant-return-value
     return false

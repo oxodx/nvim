@@ -20,7 +20,7 @@ I use this Neovim setup across my machines. **Space** is the leader key. Press `
 
 ## Setup
 
-Start with Neovim 0.11 or newer, Git and ripgrep (`rg`). If you already have a Neovim config, back it up before cloning.
+Start with Neovim 0.12 or newer, Git and ripgrep (`rg`). If you already have a Neovim config, back it up before cloning.
 
 ```sh
 git clone https://github.com/oxodx/nvim.git ~/.config/nvim
@@ -40,7 +40,13 @@ Open `:Lazy` to manage plugins. Use `:Lazy update` to update plugins and the loc
 
 After editing the plugin list, run `:PluginsReload` to refresh it. Restart Neovim to apply changes to loaded plugins and their keymaps. Removed plugins stay on disk until you run `:Lazy clean`.
 
-Language servers and extra Tree-sitter parsers are separate installs. Run `:checkhealth vim.lsp` in a project to check the servers for that buffer.
+Use `:Mason` to install language tools and `:checkhealth vim.lsp` to see which servers attach. Existing tools on your `PATH` take priority over Mason installs.
+
+For native fuzzy matching, Telescope builds fzf with a C compiler and uses Make when available. Tree-sitter parser installation also needs the Tree-sitter CLI (0.26.1+), curl and tar. Install the parsers you use, then run `:TSUpdate` after updating nvim-treesitter.
+
+```vim
+:TSInstall java groovy html css javascript typescript tsx json php
+```
 
 ## Editing
 
@@ -48,11 +54,13 @@ Language servers and extra Tree-sitter parsers are separate installs. Run `:chec
 
 [Indentation](after/plugin/indent.lua) uses two spaces even when a filetype plugin or EditorConfig requests another width. Makefiles keep literal tabs for recipes.
 
-Keys below use Normal mode unless marked otherwise. `Space ff` means press Space, then `f` twice.
+Pause after a leader key to see WhichKey suggestions, or use `Space ?` to browse mappings. Keys below use Normal mode unless marked otherwise. `Space ff` means press Space, then `f` twice.
 
 | Key | Action |
 | --- | --- |
 | `Esc` | Clear search highlighting |
+| `gcc` / `gbc` | Toggle a line or block comment where supported |
+| `gc` / `gb` (Visual) | Comment the selection using the syntax at the cursor |
 | `n` / `N` | Repeat search forward or backward relative to the last search and center the match |
 | `Ctrl-d` / `Ctrl-u` | Scroll half a page down or up and center the cursor |
 | `J` | Join lines while keeping the cursor in place |
@@ -84,7 +92,13 @@ Press `Space e` to load and toggle [nvim-tree](lua/config/plugins.lua) on the le
 | `H` / `R` | Toggle hidden files or refresh the tree |
 | `g?` / `q` | Show all sidebar shortcuts or close the sidebar |
 
+### Floating directory browser
+
+`Space fd` opens Lir. Use `Enter` or `l` to open an entry, `h` to go up, `.` to toggle hidden files and `q` to close. Use `N` for a new file, `K` for a directory or `R` to rename.
+
 ### Telescope and Harpoon
+
+Project switching is manual. Use `Space fr` to switch to the detected project root or `:AddProject` to register the current file’s directory. Reopen a recent project with `Space fp`.
 
 | Key | Action |
 | --- | --- |
@@ -99,6 +113,17 @@ Press `Space e` to load and toggle [nvim-tree](lua/config/plugins.lua) on the le
 | `Ctrl-p` / `Ctrl-n` | Jump to the previous or next Harpoon mark |
 
 In a Telescope prompt, move with `Ctrl-j` and `Ctrl-k`. Press `Ctrl-q` to send selected entries, or all results if none are selected, to quickfix.
+
+## Git
+
+Gitsigns marks changes next to line numbers. Fugitive provides `:Git` for repository status and Git commands. In a Git worktree, none-ls also exposes Gitsigns actions through `F4`.
+
+| Key | Action |
+| --- | --- |
+| `]h` / `[h` | Jump to the next or previous changed block |
+| `Space gp` | Preview the change under the cursor |
+| `Space gs` | Stage or unstage the current change |
+| `Space gb` | Show who last changed the current line |
 
 ## Build and terminal
 
@@ -132,12 +157,12 @@ Symbol and formatting shortcuts depend on the attached server. The format-on-sav
 
 ## Completion
 
-[nvim-cmp](after/plugin/completion.lua) suggests language server results, paths and buffer words. Image filenames stay selectable without a file preview.
+[nvim-cmp](after/plugin/completion.lua) suggests language server results, LuaSnip snippets, paths and buffer words. Friendly Snippets supplies templates and lazydev adds Lua module suggestions. Autopairs closes brackets and quotes. Completion also works in `:`, `/` and `?` prompts. Image filenames stay selectable without a file preview.
 
 | Insert mode | Action |
 | --- | --- |
 | `Ctrl-Space` | Request suggestions |
-| `Tab` / `Shift-Tab` | Move forward or backward in the menu |
+| `Tab` / `Shift-Tab` | Move through suggestions or jump between snippet fields when the menu is closed |
 | `Ctrl-n` / `Ctrl-p` | Select the next or previous suggestion |
 | `Enter` / `Ctrl-e` | Accept the selected item or dismiss the menu |
 | `Ctrl-f` / `Ctrl-u` | Scroll documentation down or up |
@@ -148,7 +173,9 @@ Symbol and formatting shortcuts depend on the attached server. The format-on-sav
 
 ## Language servers
 
-[plugin/lsp.lua](plugin/lsp.lua) uses Neovim’s native LSP configuration. Install the tools you use on your `PATH`. For example, these npm packages cover the web servers and PHP.
+[plugin/lsp.lua](plugin/lsp.lua) uses Neovim’s native LSP configuration with nvim-lspconfig. Use `:LspInstall lua_ls` to install a server through Mason. Use `:LspSettings lua_ls` for global JSON settings or `:LspSettings local lua_ls` for project settings in `.nlsp-settings/`. Replace `lua_ls` with `buffer` to choose an attached server.
+
+You can also install tools on your `PATH`. For example, these npm packages cover the web servers and PHP.
 
 ```sh
 npm install -g vscode-langservers-extracted typescript-language-server typescript intelephense

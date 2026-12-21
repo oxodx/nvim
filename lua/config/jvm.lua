@@ -26,11 +26,10 @@ local function gradleClasspath(root)
     return vim.fn.globpath(lib .. ',' .. lib .. '/plugins', 'gradle-*.jar', false, true)
 end
 
-return function(caps)
+return function()
     vim.lsp.config['jdtls'] = {
         filetypes = { 'java' },
         root_dir = project,
-        capabilities = caps,
         cmd = function(dispatchers, config)
             local data = vim.fn.stdpath('cache') .. '/jdtls/' .. vim.fn.sha256(config.root_dir)
             return vim.lsp.rpc.start({ home .. '/jdtls/bin/jdtls', '-data', data },
@@ -42,7 +41,6 @@ return function(caps)
     vim.lsp.config['groovyls'] = {
         filetypes = { 'groovy' }, -- Includes Gradle's Groovy DSL
         root_dir = project,
-        capabilities = caps,
         cmd = { jdk .. '/bin/java', '-jar', home .. '/groovy.jar' },
         before_init = function(_, config)
             config.settings.groovy = { classpath = gradleClasspath(config.root_dir) }

@@ -1,5 +1,10 @@
 vim.lsp.config('*', {
     root_markers = { '.git' },
+    capabilities = require('cmp_nvim_lsp').default_capabilities(),
+    before_init = function(_, config)
+        local settings = require('nlspsettings').get_settings(config.root_dir or vim.fn.getcwd(), config.name)
+        config.settings = vim.tbl_deep_extend('force', config.settings or {}, settings)
+    end,
 })
 
 vim.diagnostic.config({
@@ -86,6 +91,11 @@ vim.api.nvim_create_autocmd('LspAttach', {
         local buf    = args.buf
         local map    = function(mode, lhs, rhs) vim.keymap.set(mode, lhs, rhs, { buffer = buf }) end
 
+        if client.name == 'null-ls' then
+            map('n', '<F4>', vim.lsp.buf.code_action)
+            return
+        end
+
         map('n', 'K', vim.lsp.buf.hover)
         map('n', 'gd', vim.lsp.buf.definition)
         map('n', 'gD', vim.lsp.buf.declaration)
@@ -98,7 +108,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
         map({ 'n', 'x' }, '<F3>', function() vim.lsp.buf.format({ async = true }) end)
         map('n', '<F4>', vim.lsp.buf.code_action)
 
-        if client.name == 'phpls' then
+        if client.name == 'intelephense' then
             map('n', 'gd', function() phpViewDefinition(client) end)
             map('n', 'gr', function() phpViewReferences(client) end)
         end
@@ -132,8 +142,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
         end
     end,
 })
-local caps = require("cmp_nvim_lsp").default_capabilities()
-require("config.jvm")(caps)
+require("config.jvm")()
 
 -- Use HTML completion alongside Marksman without treating prose as an HTML document for formatting.
 local html = vim.fn.exepath('vscode-html-language-server')
@@ -143,7 +152,6 @@ end
 vim.lsp.config['markdown_html'] = {
     cmd = { html, '--stdio' },
     filetypes = { 'markdown' },
-    capabilities = caps,
     init_options = { provideFormatter = false, embeddedLanguages = {} },
     on_init = function(client)
         local server = client.server_capabilities
@@ -159,39 +167,21 @@ vim.lsp.config['marksman'] = {
     cmd = { marksman ~= '' and marksman or vim.fn.stdpath('data') .. '/bin/marksman', 'server' },
     filetypes = { 'markdown' },
     root_markers = { '.marksman.toml', '.git' },
-    capabilities = caps,
 }
 
-vim.lsp.config['luals'] = {
+vim.lsp.config['lua_ls'] = {
     cmd = { 'lua-language-server' },
     filetypes = { 'lua' },
     root_markers = { { '.luarc.json', '.luarc.jsonc' }, '.git' },
-    capabilities = caps,
     settings = {
         Lua = {
             runtime = { version = 'LuaJIT' },
             diagnostics = { globals = { 'vim' } },
             workspace = {
                 checkThirdParty = false,
-                library = vim.list_extend(
-                    vim.api.nvim_get_runtime_file('', true),
-                    { '/home/tony/repos/oxwm/templates' }
-                ),
             },
             telemetry = { enable = false },
         },
-    },
-}
-
-vim.lsp.config['cssls'] = {
-    cmd = { 'vscode-css-language-server', '--stdio' },
-    filetypes = { 'css', 'scss', 'less' },
-    root_markers = { 'package.json', '.git' },
-    capabilities = caps,
-    settings = {
-        css = { validate = true },
-        scss = { validate = true },
-        less = { validate = true },
     },
 }
 
@@ -211,11 +201,10 @@ local function phpViewDiagnostics(err, result, ctx)
     vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx)
 end
 
-vim.lsp.config['phpls'] = {
+vim.lsp.config['intelephense'] = {
     cmd = { 'intelephense', '--stdio' },
     filetypes = { 'php' },
     root_markers = { 'composer.json', '.git', 'justfile' },
-    capabilities = caps,
     handlers = { ['textDocument/publishDiagnostics'] = phpViewDiagnostics },
     settings = {
         intelephense = {
@@ -233,7 +222,6 @@ vim.lsp.config['ts_ls'] = {
         'typescript', 'typescriptreact', 'typescript.tsx',
     },
     root_markers = { 'package.json', 'tsconfig.json', 'jsconfig.json', '.git' },
-    capabilities = caps,
     settings = {
         completions = {
             completeFunctionCalls = true,
@@ -245,7 +233,6 @@ vim.lsp.config['zls'] = {
     cmd = { 'zls' },
     filetypes = { 'zig', 'zir' },
     root_markers = { 'zls.json', 'build.zig', '.git' },
-    capabilities = caps,
     settings = {
         zls = {
             enable_build_on_save = true,
@@ -264,7 +251,6 @@ vim.lsp.config['ols'] = {
         enable_snippets = true,
         enable_procedure_snippet = true,
     },
-    capabilities = caps,
 }
 
 vim.lsp.config['nixd'] = {
@@ -272,7 +258,6 @@ vim.lsp.config['nixd'] = {
     cmd_env = vim.uv.getuid() == 0 and { NIX_REMOTE = 'daemon' } or nil,
     filetypes = { 'nix' },
     root_markers = { 'flake.nix', 'default.nix', '.git' },
-    capabilities = caps,
     settings = {
         nixd = {
             formatting = {
@@ -286,7 +271,6 @@ vim.lsp.config['rust_analyzer'] = {
     cmd = { 'rust-analyzer' },
     filetypes = { 'rust' },
     root_markers = { 'Cargo.toml', 'rust-project.json', '.git' },
-    capabilities = caps,
     settings = {
         ['rust-analyzer'] = {
             cargo = { allFeatures = true },
@@ -299,20 +283,9 @@ vim.lsp.config['rust_analyzer'] = {
 
 -- C / C++ via clangd
 vim.lsp.config['clangd'] = {
-    cmd = {
-        'clangd',
-        -- '--background-index',
-        -- '--clang-tidy',
-        -- '--header-insertion=never',
-        -- '--completion-style=detailed',
-        -- '--query-driver=/nix/store/*-gcc-*/bin/gcc*,/nix/store/*-clang-*/bin/clang*,/run/current-system/sw/bin/cc*',
-    },
+    cmd = { 'clangd' },
     filetypes = { 'c', 'cpp', 'objc', 'objcpp' },
     root_markers = { 'compile_commands.json', '.clangd', 'configure.ac', 'Makefile', '.git' },
-    capabilities = caps,
-    -- init_options = {
-    --     fallbackFlags = { '-std=c23' }, -- Default to C23
-    -- },
 }
 
 vim.lsp.config['c3lsp'] = {
@@ -323,28 +296,14 @@ vim.lsp.config['c3lsp'] = {
     },
     filetypes = { 'c3' },
     root_markers = { 'project.json', '.git' },
-    capabilities = caps,
 }
 
-vim.lsp.config['serve_d'] = {
-    cmd = { 'serve-d' },
-    filetypes = { 'd' },
-    root_markers = { 'dub.sdl', 'dub.json', '.git' },
-    capabilities = caps,
-}
-
-vim.lsp.config['jsonls'] = {
-    cmd = { 'vscode-json-language-server', '--stdio' },
-    filetypes = { 'json', 'jsonc' },
-    root_markers = { 'package.json', '.git', 'config.jsonc' },
-    capabilities = caps,
-}
+vim.lsp.config('jsonls', { root_markers = { 'package.json', '.git', 'config.jsonc' } })
 
 vim.lsp.config['hls'] = {
     cmd = { 'haskell-language-server-wrapper', '--lsp' },
     filetypes = { 'haskell', 'lhaskell' },
     root_markers = { 'stack.yaml', 'cabal.project', 'package.yaml', '*.cabal', 'hie.yaml', '.git' },
-    capabilities = caps,
     settings = {
         haskell = {
             formattingProvider = 'fourmolu',
@@ -359,7 +318,6 @@ vim.lsp.config['gopls'] = {
     cmd = { 'gopls' },
     filetypes = { 'go', 'gomod', 'gowork', 'gotmpl' },
     root_markers = { 'go.mod', 'go.work', '.git' },
-    capabilities = caps,
     settings = {
         gopls = {
             analyses = {
@@ -376,14 +334,6 @@ vim.lsp.config['racket_langserver'] = {
     cmd = { 'racket', '-l', 'racket-langserver' },
     filetypes = { 'racket', 'scheme' },
     root_markers = { 'info.rkt', '.git', 'justfile' },
-    capabilities = caps,
-}
-
-vim.lsp.config['templ'] = {
-    cmd = { 'templ', 'lsp' },
-    filetypes = { 'templ' },
-    root_markers = { 'go.mod', '.git' },
-    capabilities = caps,
 }
 
 vim.filetype.add({
@@ -395,10 +345,9 @@ vim.filetype.add({
     },
 })
 
----@diagnostic disable-next-line: invisible
-for name, _ in pairs(vim.lsp.config._configs) do
-    if name ~= '*' then
-        vim.lsp.enable(name)
-    end
-end
-
+-- Use nvim-lspconfig defaults for servers without local overrides.
+vim.lsp.enable({
+    'markdown_html', 'marksman', 'lua_ls', 'cssls', 'intelephense', 'ts_ls',
+    'zls', 'ols', 'nixd', 'rust_analyzer', 'clangd', 'c3lsp', 'serve_d',
+    'jsonls', 'hls', 'gopls', 'racket_langserver', 'templ', 'jdtls', 'groovyls',
+})

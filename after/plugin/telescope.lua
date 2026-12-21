@@ -11,6 +11,12 @@ require("telescope").setup({
   },
 })
 
+local telescope = require("telescope")
+telescope.load_extension("projects")
+if vim.fn.executable("cc") == 1 then telescope.load_extension("fzf") end
+vim.keymap.set("n", "<leader>fp", telescope.extensions.projects.projects, { desc = "Recent projects" })
+vim.keymap.set("n", "<leader>fr", "<cmd>ProjectRoot<CR>", { desc = "Switch to project root" })
+
 local builtin = require("telescope.builtin")
 vim.keymap.set("n", "<leader>ff", builtin.find_files)
 vim.keymap.set("n", "<leader>fo", builtin.oldfiles)
