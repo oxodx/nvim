@@ -105,9 +105,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
     map("n", "gs", vim.lsp.buf.signature_help)
     map("n", "gl", vim.diagnostic.open_float)
     map("n", "<F2>", vim.lsp.buf.rename)
-    map({ "n", "x" }, "<F3>", function()
+    local function format()
       vim.lsp.buf.format({ async = true })
-    end)
+    end
+    for _, lhs in ipairs({ "<F3>", "<leader>f" }) do
+      vim.keymap.set({ "n", "x" }, lhs, format, { buffer = buf, desc = "Format" })
+    end
     map("n", "<F4>", vim.lsp.buf.code_action)
 
     if client.name == "intelephense" then
@@ -161,9 +164,10 @@ vim.lsp.config["marksman"] = {
 vim.lsp.config["lua_ls"] = {
   cmd = { "lua-language-server" },
   filetypes = { "lua" },
-  root_markers = { { ".luarc.json", ".luarc.jsonc" }, ".git" },
+  root_markers = { { ".luarc.json", ".luarc.jsonc" }, ".git", ".editorconfig" },
   settings = {
     Lua = {
+      format = { enable = true }, -- EmmyLuaCodeStyle, built into LuaLS
       runtime = { version = "LuaJIT" },
       diagnostics = { globals = { "vim" } },
       workspace = {
