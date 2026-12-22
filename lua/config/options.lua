@@ -54,7 +54,7 @@ vim.opt.iskeyword:append("-")
 
 -- Keep my existing history, but honor `nvim -i`.
 if vim.o.shadafile == "" then
-  vim.o.shadafile = vim.fs.joinpath(vim.fn.stdpath("cache"), "oxvim.shada")
+  vim.o.shadafile = vim.fs.joinpath(vim.fn.stdpath("cache"), "config.shada")
 end
 vim.o.errorformat = [[%-G%f:%l:%c: note: %m,%f:%l:%c: %t%*[^:]: %m,%-G%.%#]]
 vim.filetype.add({
@@ -63,7 +63,7 @@ vim.filetype.add({
 })
 
 local severity = vim.diagnostic.severity
-local signs = require("oxvim.icons").diagnostics
+local signs = require("config.icons").diagnostics
 vim.diagnostic.config({
   virtual_text = true,
   update_in_insert = false,

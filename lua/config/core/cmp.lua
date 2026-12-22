@@ -3,7 +3,7 @@ local M = {}
 function M.setup()
   local cmp = require("cmp")
   local snippets = require("luasnip")
-  local kinds = require("oxvim.icons").kind
+  local kinds = require("config.icons").kind
 
   -- Keep image paths selectable without opening the files for a text preview.
   local path = require("cmp_path")
@@ -42,9 +42,9 @@ function M.setup()
         fenced = not fenced
       elseif not fenced then
         local clean = line
-          :gsub("!%[([^%]]*)%]%b()", "%1")
-          :gsub("!%[([^%]]*)%]%b[]", "%1")
-          :gsub("<[Ii][Mm][Gg]%s[^>]*>", "")
+            :gsub("!%[([^%]]*)%]%b()", "%1")
+            :gsub("!%[([^%]]*)%]%b[]", "%1")
+            :gsub("<[Ii][Mm][Gg]%s[^>]*>", "")
         if clean ~= line and not clean:find("%S") then
           clean = nil
         end
@@ -77,7 +77,7 @@ function M.setup()
         local maxMenuWidth = 40
         if item.menu and vim.fn.strchars(item.menu) > maxMenuWidth then
           item.menu = vim.fn.strcharpart(item.menu, 0, maxMenuWidth - 1)
-            .. "..."
+              .. "..."
         end
         return item
       end,
@@ -114,11 +114,11 @@ function M.setup()
       end, { "i", "s" }),
     }),
     sources = {
-      { name = "lazydev", group_index = 0 },
+      { name = "lazydev",              group_index = 0 },
       { name = "nvim_lsp" },
       { name = "luasnip" },
       { name = "path" },
-      { name = "buffer", keyword_length = 3 },
+      { name = "buffer",               keyword_length = 3 },
       -- Optional sources supplied by user-installed completion plugins.
       { name = "commit" },
       { name = "vim-dadbot-completion" },

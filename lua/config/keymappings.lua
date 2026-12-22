@@ -74,13 +74,13 @@ local mappings = {
     },
     ["<leader>dg"] = {
       function()
-        require("oxvim.core.docGen").generateDoc()
+        require("config.core.docGen").generateDoc()
       end,
       { desc = "Generate documentation" },
     },
     ["<leader>qq"] = {
       function()
-        require("oxvim.core.quickFormat")()
+        require("config.core.quickFormat")()
       end,
       { desc = "Split arguments across lines" },
     },

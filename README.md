@@ -42,19 +42,19 @@ Configuration is kept in the Lua files below and applied on startup.
 | File | Scope |
 | --- | --- |
 | [init.lua](init.lua) | Leader key and startup |
-| [options.lua](lua/oxvim/options.lua) | Editor options and diagnostics |
-| [keymappings.lua](lua/oxvim/keymappings.lua) | General editing shortcuts |
-| [plugins.lua](lua/oxvim/plugins.lua) | Plugin list, theme, Explorer width, tabs, and statusline |
-| [lsp/init.lua](lua/oxvim/lsp/init.lua) | Language server settings and shortcuts |
-| [lsp/format.lua](lua/oxvim/lsp/format.lua) | Format on save |
+| [options.lua](lua/config/options.lua) | Editor options and diagnostics |
+| [keymappings.lua](lua/config/keymappings.lua) | General editing shortcuts |
+| [plugins.lua](lua/config/plugins.lua) | Plugin list, theme, Explorer width, tabs, and statusline |
+| [lsp/init.lua](lua/config/lsp/init.lua) | Language server settings and shortcuts |
+| [lsp/format.lua](lua/config/lsp/format.lua) | Format on save |
 
-Theme: [Tokyo Night](https://github.com/folke/tokyonight.nvim), Night variant. Larger plugin setups live under [core/](lua/oxvim/core/); local Tree-sitter queries are in [runtime/queries/](lua/oxvim/runtime/queries).
+Theme: [Tokyo Night](https://github.com/folke/tokyonight.nvim), Night variant. Larger plugin setups live under [core/](lua/config/core/); local Tree-sitter queries are in [runtime/queries/](lua/config/runtime/queries).
 
 ## Editing
 
-[Editor defaults](lua/oxvim/options.lua) include relative line numbers, mouse support, smart-case search, persistent undo and a guide at column 80. Wrapping is off by default. Undo files and ShaDa history live in the Neovim cache directory. Yanks flash briefly, and visible whitespace marks tabs (`»`), trailing spaces (`·`) and nonbreaking spaces (`␣`).
+[Editor defaults](lua/config/options.lua) include relative line numbers, mouse support, smart-case search, persistent undo and a guide at column 80. Wrapping is off by default. Undo files and ShaDa history live in the Neovim cache directory. Yanks flash briefly, and visible whitespace marks tabs (`»`), trailing spaces (`·`) and nonbreaking spaces (`␣`).
 
-[Indentation](lua/oxvim/core/autocmds.lua) uses two spaces even when a filetype plugin or EditorConfig requests another width. Makefiles keep literal tabs for recipes.
+[Indentation](lua/config/core/autocmds.lua) uses two spaces even when a filetype plugin or EditorConfig requests another width. Makefiles keep literal tabs for recipes.
 
 The statusline is shared across splits and shows symbol breadcrumbs when the attached language server supports them. Indent guides highlight the current Tree-sitter scope where supported.
 
@@ -86,7 +86,7 @@ Leader is `Space`. `Space ?` opens WhichKey. Mappings are Normal mode unless not
 
 ### File sidebar
 
-`Space e` toggles [nvim-tree](lua/oxvim/plugins.lua); `Space E` reveals the current file. `Space cd` opens netrw (`:Ex`).
+`Space e` toggles [nvim-tree](lua/config/plugins.lua); `Space E` reveals the current file. `Space cd` opens netrw (`:Ex`).
 
 | Key in the sidebar | Action |
 | --- | --- |
@@ -131,7 +131,7 @@ Gitsigns marks changes next to line numbers. Fugitive provides `:Git` for reposi
 
 ## Build and terminal
 
-[Terminal mappings](lua/oxvim/core/terminal.lua) keep separate shells for the bottom split, side split, and float. Debugging C, C++, and Rust requires a DAP-capable GDB on your `PATH`. Press `F5` and select a compiled executable with debug symbols.
+[Terminal mappings](lua/config/core/terminal.lua) keep separate shells for the bottom split, side split, and float. Debugging C, C++, and Rust requires a DAP-capable GDB on your `PATH`. Press `F5` and select a compiled executable with debug symbols.
 
 `Space cc` saves and prompts for a compile command (`gcc -Wall` by default). Build errors go to quickfix; a successful build prompts for a run command and opens it in a terminal split. Both prompts retain the last command for the session.
 
@@ -154,7 +154,7 @@ Gitsigns marks changes next to line numbers. Fugitive provides `:Git` for reposi
 
 ## Diagnostics and LSP
 
-[Diagnostics](lua/oxvim/core/autocmds.lua) refresh when you leave Insert mode. Pause in Normal mode to see details in a floating window. `Space q` opens the current buffer’s diagnostics in the window’s **location list**. Use `Space k` for the next entry and `Space j` for the previous one.
+[Diagnostics](lua/config/core/autocmds.lua) refresh when you leave Insert mode. Pause in Normal mode to see details in a floating window. `Space q` opens the current buffer’s diagnostics in the window’s **location list**. Use `Space k` for the next entry and `Space j` for the previous one.
 
 | Key | Action |
 | --- | --- |
@@ -167,13 +167,13 @@ Gitsigns marks changes next to line numbers. Fugitive provides `:Git` for reposi
 | `F3` (Normal or Visual) | Format the buffer or selection asynchronously |
 | `F4` | Show code actions |
 
-Symbol and formatting shortcuts depend on the attached server. [Format on save](lua/oxvim/lsp/format.lua) uses the first attached formatter that doesn’t already handle saving through the LSP. Use `F3` for manual formatting.
+Symbol and formatting shortcuts depend on the attached server. [Format on save](lua/config/lsp/format.lua) uses the first attached formatter that doesn’t already handle saving through the LSP. Use `F3` for manual formatting.
 
 ## Completion
 
-[nvim-cmp](lua/oxvim/core/cmp.lua) suggests language server results, LuaSnip snippets, paths and buffer words. Friendly Snippets supplies templates and lazydev adds Lua module suggestions. Autopairs closes brackets and quotes. Completion also works in `:`, `/` and `?` prompts. Image filenames stay selectable without a file preview.
+[nvim-cmp](lua/config/core/cmp.lua) suggests language server results, LuaSnip snippets, paths and buffer words. Friendly Snippets supplies templates and lazydev adds Lua module suggestions. Autopairs closes brackets and quotes. Completion also works in `:`, `/` and `?` prompts. Image filenames stay selectable without a file preview.
 
-The optional `commit`, `vim-dadbot-completion`, and `cmp-tw2css` sources are inactive unless a plugin in [plugins.lua](lua/oxvim/plugins.lua) provides them.
+The optional `commit`, `vim-dadbot-completion`, and `cmp-tw2css` sources are inactive unless a plugin in [plugins.lua](lua/config/plugins.lua) provides them.
 
 | Insert mode | Action |
 | --- | --- |
@@ -189,7 +189,7 @@ The optional `commit`, `vim-dadbot-completion`, and `cmp-tw2css` sources are ina
 
 ## Language servers
 
-[lua/oxvim/lsp/init.lua](lua/oxvim/lsp/init.lua) uses Neovim’s native LSP configuration with nvim-lspconfig. Use `:LspInstall lua_ls` to install a server through Mason. Use `:LspSettings lua_ls` for global JSON settings or `:LspSettings local lua_ls` for project settings in `.nlsp-settings/`. Replace `lua_ls` with `buffer` to choose an attached server.
+[lua/config/lsp/init.lua](lua/config/lsp/init.lua) uses Neovim’s native LSP configuration with nvim-lspconfig. Use `:LspInstall lua_ls` to install a server through Mason. Use `:LspSettings lua_ls` for global JSON settings or `:LspSettings local lua_ls` for project settings in `.nlsp-settings/`. Replace `lua_ls` with `buffer` to choose an attached server.
 
 You can also install tools on your `PATH`. For example, these npm packages cover the web servers and PHP.
 
@@ -222,9 +222,9 @@ Run `:lua print(vim.fn.stdpath("data"))` to find Neovim’s data directory. On L
 | Java | `jvm/jdtls/bin/jdtls` with `JAVA_HOME` set to `jvm/jdk25` |
 | Groovy | `jvm/jdk/bin/java` running `jvm/groovy.jar` |
 
-[The JVM config](lua/oxvim/jvm.lua) uses a separate JDT LS workspace per project. For Gradle completion it reads the wrapper version, looks for cached Gradle API jars and falls back to `GRADLE_HOME/lib`. Without a wrapper version it looks for Gradle 9.1.0. Adjust the JVM paths there if your tools live elsewhere.
+[The JVM config](lua/config/jvm.lua) uses a separate JDT LS workspace per project. For Gradle completion it reads the wrapper version, looks for cached Gradle API jars and falls back to `GRADLE_HOME/lib`. Without a wrapper version it looks for Gradle 9.1.0. Adjust the JVM paths there if your tools live elsewhere.
 
-C3 uses `~/.local/c3/c3c` and `~/.local/c3/lib`. Adjust those paths in [lua/oxvim/lsp/init.lua](lua/oxvim/lsp/init.lua) if needed.
+C3 uses `~/.local/c3/c3c` and `~/.local/c3/lib`. Adjust those paths in [lua/config/lsp/init.lua](lua/config/lsp/init.lua) if needed.
 
 ---
 

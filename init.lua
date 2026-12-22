@@ -4,14 +4,14 @@ local config =
   vim.fs.dirname(vim.fs.abspath(debug.getinfo(1, "S").source:sub(2)))
 local join = vim.fs.joinpath
 vim.opt.rtp:prepend(config)
-vim.opt.rtp:prepend(join(config, "lua", "oxvim", "runtime"))
+vim.opt.rtp:prepend(join(config, "lua", "config", "runtime"))
 
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
-require("oxvim.options")
-require("oxvim.keymappings")
-require("oxvim.core.autocmds")
-require("oxvim.core.treesitter")
+require("config.options")
+require("config.keymappings")
+require("config.core.autocmds")
+require("config.core.treesitter")
 
 -- Keep my existing plugin directory and give system tools priority over Mason.
 local data = vim.fn.stdpath("data")
@@ -37,7 +37,7 @@ if not vim.tbl_contains(vim.split(path, sep, { plain = true }), mason) then
   vim.env.PATH = path == "" and mason or path .. sep .. mason
 end
 
-require("lazy").setup(require("oxvim.plugins"), {
+require("lazy").setup(require("config.plugins"), {
   root = plugins,
   lockfile = join(config, "lazy-lock.json"),
   install = { colorscheme = { "habamax" } },
@@ -45,5 +45,5 @@ require("lazy").setup(require("oxvim.plugins"), {
   performance = { rtp = { reset = false } },
 })
 
-require("oxvim.lsp")
-require("oxvim.core.context")
+require("config.lsp")
+require("config.core.context")

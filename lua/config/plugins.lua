@@ -9,7 +9,7 @@ return {
   { "b0o/schemastore.nvim", lazy = true },
   {
     "SmiteshP/nvim-navic",
-    opts = { highlight = true, icons = require("oxvim.icons").kind },
+    opts = { highlight = true, icons = require("config.icons").kind },
   },
   {
     "akinsho/bufferline.nvim",
@@ -41,7 +41,7 @@ return {
       "ToggleTermSendVisualLines",
       "ToggleTermSendVisualSelection",
     },
-    keys = require("oxvim.core.terminal").keys,
+    keys = require("config.core.terminal").keys,
     opts = { direction = "float", float_opts = { border = "rounded" } },
   },
   {
@@ -87,7 +87,7 @@ return {
         desc = "Toggle debugger UI",
       },
     },
-    config = require("oxvim.core.dap").setup,
+    config = require("config.core.dap").setup,
   },
   {
     "RRethy/vim-illuminate",
@@ -100,7 +100,7 @@ return {
     "lukas-reineke/indent-blankline.nvim",
     main = "ibl",
     event = { "BufReadPost", "BufNewFile" },
-    opts = require("oxvim.core.indentlines"),
+    opts = require("config.core.indentlines"),
   },
   {
     "lunarvim/bigfile.nvim",
@@ -145,7 +145,7 @@ return {
     },
   },
 
-  -- Keep the local server settings in lua/oxvim/lsp/init.lua. Mason adds tools to PATH.
+  -- Keep the local server settings in lua/config/lsp/init.lua. Mason adds tools to PATH.
   "neovim/nvim-lspconfig",
   { "mason-org/mason.nvim", opts = { PATH = "skip" } },
   {
@@ -160,7 +160,7 @@ return {
     dependencies = { "neovim/nvim-lspconfig" },
     config = function()
       require("nlspsettings").setup()
-      require("oxvim.serverSettings").setupCommands()
+      require("config.serverSettings").setupCommands()
     end,
   },
   { "folke/lazydev.nvim", ft = "lua", opts = {} },
@@ -176,7 +176,7 @@ return {
       "cmp-nvim-lsp",
     },
     config = function()
-      require("oxvim.core.cmp").setup()
+      require("config.core.cmp").setup()
     end,
   },
   "hrsh7th/cmp-nvim-lsp",
@@ -205,7 +205,7 @@ return {
   {
     "windwp/nvim-autopairs",
     event = "InsertEnter",
-    config = require("oxvim.core.autopairs").setup,
+    config = require("config.core.autopairs").setup,
   },
   { "nvim-treesitter/nvim-treesitter", branch = "main", lazy = false },
   {
@@ -234,7 +234,7 @@ return {
       "telescope-fzf-native.nvim",
     },
     config = function()
-      require("oxvim.core.telescope").setup()
+      require("config.core.telescope").setup()
     end,
   },
   {
@@ -264,7 +264,7 @@ return {
     branch = "harpoon2",
     dependencies = { "plenary.nvim" },
     config = function()
-      require("oxvim.core.harpoon").setup()
+      require("config.core.harpoon").setup()
     end,
   },
   {
@@ -293,14 +293,14 @@ return {
       },
     },
     dependencies = { "nvim-tree/nvim-web-devicons" },
-    config = require("oxvim.core.lir").setup,
+    config = require("config.core.lir").setup,
   },
 
   "tpope/vim-fugitive",
   {
     "lewis6991/gitsigns.nvim",
     opts = {
-      on_attach = require("oxvim.core.gitsigns").onAttach,
+      on_attach = require("config.core.gitsigns").onAttach,
     },
   },
   {

@@ -127,7 +127,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end
   end,
 })
-require("oxvim.jvm")()
+require("config.jvm")()
 
 -- Use HTML completion alongside Marksman without treating prose as an HTML document for formatting.
 local html = vim.fn.exepath("vscode-html-language-server")
@@ -371,7 +371,7 @@ vim.filetype.add({
   },
 })
 
-require("oxvim.lsp.format")
+require("config.lsp.format")
 
 -- Use nvim-lspconfig defaults for servers without local overrides.
 vim.lsp.enable({
