@@ -11,7 +11,7 @@ local function compileAndRun()
   local exe = vim.fn.expand("%:.:r")
   local src = vim.fn.expand("%:.")
   local default = vim.g.last_compile_cmd
-      or string.format("gcc -Wall -o %s %s", exe, src)
+    or string.format("gcc -Wall -o %s %s", exe, src)
 
   local cmd = vim.fn.input({
     prompt = "Compile: ",
@@ -51,23 +51,23 @@ end
 
 local mappings = {
   i = {
-    ["<C-c>"] = "<Esc>",
-    ["<A-j>"] = "<Esc>:m .+1<CR>==gi",
-    ["<A-k>"] = "<Esc>:m .-2<CR>==gi",
-    ["<A-Up>"] = "<C-\\><C-N><C-w>k",
-    ["<A-Down>"] = "<C-\\><C-N><C-w>j",
-    ["<A-Left>"] = "<C-\\><C-N><C-w>h",
-    ["<A-Right>"] = "<C-\\><C-N><C-w>l",
+    ["<C-c>"] = { "<Esc>", { desc = "Exit insert mode" } },
+    ["<A-j>"] = { "<Esc>:m .+1<CR>==gi", { desc = "Move line down" } },
+    ["<A-k>"] = { "<Esc>:m .-2<CR>==gi", { desc = "Move line up" } },
+    ["<A-Up>"] = { "<C-\\><C-N><C-w>k", { desc = "Focus window above" } },
+    ["<A-Down>"] = { "<C-\\><C-N><C-w>j", { desc = "Focus window below" } },
+    ["<A-Left>"] = { "<C-\\><C-N><C-w>h", { desc = "Focus window left" } },
+    ["<A-Right>"] = { "<C-\\><C-N><C-w>l", { desc = "Focus window right" } },
   },
   n = {
-    ["<Esc>"] = "<cmd>nohlsearch<CR>",
-    ["J"] = "mzJ`z",
-    ["<C-d>"] = "<C-d>zz",
-    ["<C-u>"] = "<C-u>zz",
-    ["n"] = "nzzzv",
-    ["N"] = "Nzzzv",
-    ["Q"] = "<nop>",
-    ["<leader>cd"] = vim.cmd.Ex,
+    ["<Esc>"] = { "<cmd>nohlsearch<CR>", { desc = "Clear search highlights" } },
+    J = { "mzJ`z", { desc = "Join lines without moving the cursor" } },
+    ["<C-d>"] = { "<C-d>zz", { desc = "Scroll down and center" } },
+    ["<C-u>"] = { "<C-u>zz", { desc = "Scroll up and center" } },
+    n = { "nzzzv", { desc = "Center next search match" } },
+    N = { "Nzzzv", { desc = "Center previous search match" } },
+    Q = { "<nop>", { desc = "Disable replay of the last macro" } },
+    ["<leader>cd"] = { vim.cmd.Ex, { desc = "Open file explorer" } },
     ["<leader>q"] = {
       vim.diagnostic.setloclist,
       { desc = "Buffer diagnostics" },
@@ -84,59 +84,83 @@ local mappings = {
       end,
       { desc = "Split arguments across lines" },
     },
-    ["<leader>qu"] = "<cmd>quit<CR>",
-    ["<leader>d"] = [["_d]],
-    ["<leader>k"] = "<cmd>lnext<CR>zz",
-    ["<leader>j"] = "<cmd>lprev<CR>zz",
+    ["<leader>qu"] = { "<cmd>quit<CR>", { desc = "Quit window" } },
+    ["<leader>d"] = { [["_d]], { desc = "Delete without yanking" } },
+    ["<leader>k"] = { "<cmd>lnext<CR>zz", { desc = "Next location" } },
+    ["<leader>j"] = { "<cmd>lprev<CR>zz", { desc = "Previous location" } },
     ["<leader>cc"] = { compileAndRun, { desc = "Compile and run" } },
-    ["<leader>cl"] = "<cmd>cclose<CR>",
-    ["<leader>co"] = "<cmd>copen<CR>",
-    ["<leader>cn"] = "<cmd>cnext<CR>zz",
-    ["<leader>cp"] = "<cmd>cprev<CR>zz",
-    ["<leader>s"] = [[:s/\<<C-r><C-w>\>//gI<Left><Left><Left>]],
-    ["<leader>x"] = "<cmd>!chmod +x %<CR>",
-    ["<leader>y"] = "<Plug>OSCYankOperator",
+    ["<leader>cl"] = { "<cmd>cclose<CR>", { desc = "Close quickfix" } },
+    ["<leader>co"] = { "<cmd>copen<CR>", { desc = "Open quickfix" } },
+    ["<leader>cn"] = { "<cmd>cnext<CR>zz", { desc = "Next quickfix item" } },
+    ["<leader>cp"] = { "<cmd>cprev<CR>zz", { desc = "Previous quickfix" } },
+    ["<leader>s"] = {
+      [[:s/\<<C-r><C-w>\>//gI<Left><Left><Left>]],
+      { desc = "Substitute word on current line" },
+    },
+    ["<leader>x"] = { "<cmd>!chmod +x %<CR>", { desc = "Make executable" } },
+    ["<leader>y"] = {
+      "<Plug>OSCYankOperator",
+      { desc = "Yank to host clipboard" },
+    },
 
-    ["<leader>u"] = "<cmd>UndotreeToggle<CR>",
-    ["<leader>li"] = "<cmd>checkhealth vim.lsp<CR>",
-    ["<leader>mm"] = "<cmd>make<CR>",
-    ["<C-h>"] = "<C-w>h",
-    ["<C-j>"] = "<C-w>j",
-    ["<C-k>"] = "<C-w>k",
-    ["<C-l>"] = "<C-w>l",
-    ["<C-Up>"] = "<cmd>resize -2<CR>",
-    ["<C-Down>"] = "<cmd>resize +2<CR>",
-    ["<C-Left>"] = "<cmd>vertical resize -2<CR>",
-    ["<C-Right>"] = "<cmd>vertical resize +2<CR>",
-    ["<A-j>"] = ":m .+1<CR>==",
-    ["<A-k>"] = ":m .-2<CR>==",
-    ["]q"] = "<cmd>cnext<CR>zz",
-    ["[q"] = "<cmd>cprev<CR>zz",
+    ["<leader>u"] = { "<cmd>UndotreeToggle<CR>", { desc = "Toggle Undotree" } },
+    ["<leader>li"] = {
+      "<cmd>checkhealth vim.lsp<CR>",
+      { desc = "Check LSP health" },
+    },
+    ["<leader>mm"] = { "<cmd>make<CR>", { desc = "Run make" } },
+    ["<C-h>"] = { "<C-w>h", { desc = "Focus window left" } },
+    ["<C-j>"] = { "<C-w>j", { desc = "Focus window below" } },
+    ["<C-k>"] = { "<C-w>k", { desc = "Focus window above" } },
+    ["<C-l>"] = { "<C-w>l", { desc = "Focus window right" } },
+    ["<C-Up>"] = { "<cmd>resize -2<CR>", { desc = "Shrink window height" } },
+    ["<C-Down>"] = { "<cmd>resize +2<CR>", { desc = "Grow window height" } },
+    ["<C-Left>"] = {
+      "<cmd>vertical resize -2<CR>",
+      { desc = "Narrow window" },
+    },
+    ["<C-Right>"] = {
+      "<cmd>vertical resize +2<CR>",
+      { desc = "Widen window" },
+    },
+    ["<A-j>"] = { ":m .+1<CR>==", { desc = "Move line down" } },
+    ["<A-k>"] = { ":m .-2<CR>==", { desc = "Move line up" } },
+    ["]q"] = { "<cmd>cnext<CR>zz", { desc = "Next quickfix item" } },
+    ["[q"] = { "<cmd>cprev<CR>zz", { desc = "Previous quickfix item" } },
     ["<C-q>"] = { toggleQuickfix, { desc = "Toggle quickfix" } },
   },
   t = {
     ["<Esc><Esc>"] = { "<C-\\><C-n>", { desc = "Exit terminal mode" } },
-    ["<C-h>"] = "<C-\\><C-N><C-w>h",
-    ["<C-j>"] = "<C-\\><C-N><C-w>j",
-    ["<C-k>"] = "<C-\\><C-N><C-w>k",
-    ["<C-l>"] = "<C-\\><C-N><C-w>l",
+    ["<C-h>"] = { "<C-\\><C-N><C-w>h", { desc = "Focus window left" } },
+    ["<C-j>"] = { "<C-\\><C-N><C-w>j", { desc = "Focus window below" } },
+    ["<C-k>"] = { "<C-\\><C-N><C-w>k", { desc = "Focus window above" } },
+    ["<C-l>"] = { "<C-\\><C-N><C-w>l", { desc = "Focus window right" } },
   },
   v = {
-    ["<"] = "<gv",
-    [">"] = ">gv",
-    ["J"] = ":m '>+1<CR>gv=gv",
-    ["K"] = ":m '<-2<CR>gv=gv",
-    ["<leader>d"] = [["_d]],
-    ["<leader>y"] = "<Plug>OSCYankVisual",
+    ["<"] = { "<gv", { desc = "Unindent and reselect" } },
+    [">"] = { ">gv", { desc = "Indent and reselect" } },
+    J = { ":m '>+1<CR>gv=gv", { desc = "Move selection down" } },
+    K = { ":m '<-2<CR>gv=gv", { desc = "Move selection up" } },
+    ["<leader>d"] = { [["_d]], { desc = "Delete without yanking" } },
+    ["<leader>y"] = {
+      "<Plug>OSCYankVisual",
+      { desc = "Yank to host clipboard" },
+    },
   },
   x = {
-    ["<leader>p"] = [["_dP]],
-    ["<A-j>"] = ":m '>+1<CR>gv=gv",
-    ["<A-k>"] = ":m '<-2<CR>gv=gv",
+    ["<leader>p"] = { [["_dP]], { desc = "Paste without replacing register" } },
+    ["<A-j>"] = { ":m '>+1<CR>gv=gv", { desc = "Move selection down" } },
+    ["<A-k>"] = { ":m '<-2<CR>gv=gv", { desc = "Move selection up" } },
   },
   c = {
-    ["<C-j>"] = { [[pumvisible() ? "\<C-n>" : "\<C-j>"]], { expr = true } },
-    ["<C-k>"] = { [[pumvisible() ? "\<C-p>" : "\<C-k>"]], { expr = true } },
+    ["<C-j>"] = {
+      [[pumvisible() ? "\<C-n>" : "\<C-j>"]],
+      { expr = true, desc = "Next command-line completion" },
+    },
+    ["<C-k>"] = {
+      [[pumvisible() ? "\<C-p>" : "\<C-k>"]],
+      { expr = true, desc = "Previous command-line completion" },
+    },
   },
 }
 
@@ -147,12 +171,8 @@ if vim.fn.has("mac") == 1 then
 end
 
 for _, mode in ipairs({ "n", "i", "t", "v", "x", "c" }) do
-  for lhs, rhs in pairs(mappings[mode]) do
-    local opts = { silent = true }
-    if type(rhs) == "table" then
-      opts = vim.tbl_extend("force", opts, rhs[2])
-      rhs = rhs[1]
-    end
-    vim.keymap.set(mode, lhs, rhs, opts)
+  for lhs, mapping in pairs(mappings[mode]) do
+    local opts = vim.tbl_extend("force", { silent = true }, mapping[2])
+    vim.keymap.set(mode, lhs, mapping[1], opts)
   end
 end

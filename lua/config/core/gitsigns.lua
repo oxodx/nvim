@@ -1,10 +1,13 @@
 local M = {}
 
+--- Install buffer-local Git mappings when Gitsigns attaches.
+---@param buf integer Buffer number.
 function M.onAttach(buf)
   local git = require("gitsigns")
   local function map(key, action, desc)
     vim.keymap.set("n", key, action, { buffer = buf, desc = desc })
   end
+
   map("]h", function()
     git.nav_hunk("next")
   end, "Next Git hunk")

@@ -100,29 +100,32 @@ local function updateCtx()
   end
 end
 
-vim.api.nvim_set_hl(0, "OxContext", { link = "NormalFloat", default = true })
+--- Register the sticky context header and its toggle mappings.
+function M.setup()
+  vim.api.nvim_set_hl(0, "OxContext", { link = "NormalFloat", default = true })
 
-local group = vim.api.nvim_create_augroup("OxContext", { clear = true })
-vim.api.nvim_create_autocmd(
-  { "CursorMoved", "CursorMovedI", "WinScrolled", "BufEnter" },
-  {
+  local group = vim.api.nvim_create_augroup("OxContext", { clear = true })
+  vim.api.nvim_create_autocmd(
+    { "CursorMoved", "CursorMovedI", "WinScrolled", "BufEnter" },
+    {
+      group = group,
+      callback = updateCtx,
+    }
+  )
+  vim.api.nvim_create_autocmd({ "BufLeave", "WinLeave" }, {
     group = group,
-    callback = updateCtx,
-  }
-)
-vim.api.nvim_create_autocmd({ "BufLeave", "WinLeave" }, {
-  group = group,
-  callback = closeCtx,
-})
+    callback = closeCtx,
+  })
 
-vim.keymap.set("n", "<leader>th", function()
-  M.enabled = false
-  closeCtx()
-end, { desc = "Hide context header" })
+  vim.keymap.set("n", "<leader>th", function()
+    M.enabled = false
+    closeCtx()
+  end, { desc = "Hide context header" })
 
-vim.keymap.set("n", "<leader>tu", function()
-  M.enabled = true
-  updateCtx()
-end, { desc = "Unhide context header" })
+  vim.keymap.set("n", "<leader>tu", function()
+    M.enabled = true
+    updateCtx()
+  end, { desc = "Unhide context header" })
+end
 
 return M

@@ -20,6 +20,7 @@ local function caseDirective(transform)
     metadata[id].text = transform(text)
   end
 end
+
 vim.treesitter.query.add_directive(
   "downcase!",
   caseDirective(string.lower),
@@ -34,11 +35,12 @@ vim.treesitter.query.add_directive(
 vim.treesitter.language.register("tsx", "typescriptreact")
 
 vim.api.nvim_create_autocmd("FileType", {
-  callback = function(args)
-    if vim.b[args.buf].bigfile_detected == 1 then
+  group = vim.api.nvim_create_augroup("my.treesitter", { clear = true }),
+  callback = function(event)
+    if vim.b[event.buf].bigfile_detected == 1 then
       return
     end
-    pcall(vim.treesitter.start, args.buf)
+    pcall(vim.treesitter.start, event.buf)
   end,
 })
 
@@ -65,7 +67,7 @@ local function selectFunction(capture)
   local cur = vim.api.nvim_win_get_cursor(0)
   local crow, ccol = cur[1] - 1, cur[2]
 
-  local best, best_size
+  local best, bestSize
   for _, match in query:iter_matches(root, bufnr, 0, -1, { all = true }) do
     local startRow, startCol, endRow, endCol
     for id, nodes in pairs(match) do
@@ -89,14 +91,14 @@ local function selectFunction(capture)
       end
     end
     if startRow then
-      local contains = (
-        startRow < crow or (startRow == crow and startCol <= ccol)
-      )
-        and (endRow > crow or (endRow == crow and endCol >= ccol))
-      if contains then
+      local startsBeforeCursor = startRow < crow
+        or (startRow == crow and startCol <= ccol)
+      local endsAfterCursor = endRow > crow
+        or (endRow == crow and endCol >= ccol)
+      if startsBeforeCursor and endsAfterCursor then
         local size = (endRow - startRow) * 1e6 + (endCol - startCol)
-        if not best_size or size < best_size then
-          best_size = size
+        if not bestSize or size < bestSize then
+          bestSize = size
           best = { startRow, startCol, endRow, endCol }
         end
       end

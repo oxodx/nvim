@@ -7,7 +7,7 @@ vim.lsp.config("*", {
       config.name
     )
     config.settings =
-        vim.tbl_deep_extend("force", config.settings or {}, settings)
+      vim.tbl_deep_extend("force", config.settings or {}, settings)
   end,
 })
 
@@ -26,9 +26,9 @@ local function phpViewVar(client, fallback, onExtracted)
   local word = vim.fn.expand("<cword>")
   local inView = vim.api.nvim_buf_get_name(0):find("/views/", 1, true)
   if
-      not inView
-      or not client.root_dir
-      or not vim.fn.expand("<cWORD>"):find("$" .. word, 1, true)
+    not inView
+    or not client.root_dir
+    or not vim.fn.expand("<cWORD>"):find("$" .. word, 1, true)
   then
     return fallback()
   end
@@ -83,48 +83,51 @@ local function phpViewReferences(client)
 end
 
 vim.api.nvim_create_autocmd("LspAttach", {
-  group = vim.api.nvim_create_augroup("my.lsp", {}),
-  callback = function(args)
-    local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
-    local buf = args.buf
-    local map = function(mode, lhs, rhs)
-      vim.keymap.set(mode, lhs, rhs, { buffer = buf })
+  group = vim.api.nvim_create_augroup("my.lsp", { clear = true }),
+  callback = function(event)
+    local client = assert(vim.lsp.get_client_by_id(event.data.client_id))
+    local buf = event.buf
+
+    local function map(mode, lhs, rhs, desc)
+      vim.keymap.set(mode, lhs, rhs, { buffer = buf, desc = desc })
     end
 
     if client.name == "null-ls" then
-      map("n", "<F4>", vim.lsp.buf.code_action)
+      map("n", "<F4>", vim.lsp.buf.code_action, "Code actions")
       return
     end
 
-    map("n", "K", vim.lsp.buf.hover)
-    map("n", "gd", vim.lsp.buf.definition)
-    map("n", "gD", vim.lsp.buf.declaration)
-    map("n", "gi", vim.lsp.buf.implementation)
-    map("n", "go", vim.lsp.buf.type_definition)
-    map("n", "gr", vim.lsp.buf.references)
-    map("n", "gs", vim.lsp.buf.signature_help)
-    map("n", "gl", vim.diagnostic.open_float)
-    map("n", "<F2>", vim.lsp.buf.rename)
+    map("n", "K", vim.lsp.buf.hover, "Show hover documentation")
+    map("n", "gd", vim.lsp.buf.definition, "Go to definition")
+    map("n", "gD", vim.lsp.buf.declaration, "Go to declaration")
+    map("n", "gi", vim.lsp.buf.implementation, "Go to implementation")
+    map("n", "go", vim.lsp.buf.type_definition, "Go to type definition")
+    map("n", "gr", vim.lsp.buf.references, "Find references")
+    map("n", "gs", vim.lsp.buf.signature_help, "Show signature help")
+    map("n", "gl", vim.diagnostic.open_float, "Show diagnostics")
+    map("n", "<F2>", vim.lsp.buf.rename, "Rename symbol")
+
     local function format()
       vim.lsp.buf.format({ async = true })
     end
+
     for _, lhs in ipairs({ "<F3>", "<leader>r" }) do
-      vim.keymap.set({ "n", "x" }, lhs, format, { buffer = buf, desc = "Format" })
+      map({ "n", "x" }, lhs, format, "Format")
     end
-    map("n", "<F4>", vim.lsp.buf.code_action)
+    map("n", "<F4>", vim.lsp.buf.code_action, "Code actions")
 
     if client.name == "intelephense" then
       map("n", "gd", function()
         phpViewDefinition(client)
-      end)
+      end, "Go to definition")
       map("n", "gr", function()
         phpViewReferences(client)
-      end)
+      end, "Find references")
     end
 
     if
-        client:supports_method("textDocument/documentSymbol")
-        and not vim.b[buf].navic_client_id
+      client:supports_method("textDocument/documentSymbol")
+      and not vim.b[buf].navic_client_id
     then
       require("nvim-navic").attach(client, buf)
     end
@@ -132,13 +135,13 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 require("config.jvm")()
 
--- Use HTML completion alongside Marksman without treating prose as an HTML document for formatting.
+-- Use HTML completion alongside Marksman without formatting prose as HTML.
 local html = vim.fn.exepath("vscode-html-language-server")
 if html == "" then
   html = vim.fn.stdpath("data")
-      .. "/html/node_modules/.bin/vscode-html-language-server"
+    .. "/html/node_modules/.bin/vscode-html-language-server"
 end
-vim.lsp.config["markdown_html"] = {
+vim.lsp.config.markdown_html = {
   cmd = { html, "--stdio" },
   filetypes = { "markdown" },
   init_options = { provideFormatter = false, embeddedLanguages = {} },
@@ -152,7 +155,7 @@ vim.lsp.config["markdown_html"] = {
 }
 
 local marksman = vim.fn.exepath("marksman")
-vim.lsp.config["marksman"] = {
+vim.lsp.config.marksman = {
   cmd = {
     marksman ~= "" and marksman or vim.fn.stdpath("data") .. "/bin/marksman",
     "server",
@@ -161,7 +164,7 @@ vim.lsp.config["marksman"] = {
   root_markers = { ".marksman.toml", ".git" },
 }
 
-vim.lsp.config["lua_ls"] = {
+vim.lsp.config.lua_ls = {
   cmd = { "lua-language-server" },
   filetypes = { "lua" },
   root_markers = { { ".luarc.json", ".luarc.jsonc" }, ".git", ".editorconfig" },
@@ -204,7 +207,7 @@ local function phpViewDiagnostics(err, result, ctx)
   vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx)
 end
 
-vim.lsp.config["intelephense"] = {
+vim.lsp.config.intelephense = {
   cmd = { "intelephense", "--stdio" },
   filetypes = { "php" },
   root_markers = { "composer.json", ".git", "justfile" },
@@ -218,7 +221,7 @@ vim.lsp.config["intelephense"] = {
   },
 }
 
-vim.lsp.config["ts_ls"] = {
+vim.lsp.config.ts_ls = {
   cmd = { "typescript-language-server", "--stdio" },
   filetypes = {
     "javascript",
@@ -236,7 +239,7 @@ vim.lsp.config["ts_ls"] = {
   },
 }
 
-vim.lsp.config["zls"] = {
+vim.lsp.config.zls = {
   cmd = { "zls" },
   filetypes = { "zig", "zir" },
   root_markers = { "zls.json", "build.zig", ".git" },
@@ -250,7 +253,7 @@ vim.lsp.config["zls"] = {
   },
 }
 
-vim.lsp.config["ols"] = {
+vim.lsp.config.ols = {
   cmd = { "ols" },
   filetypes = { "odin" },
   root_markers = { "ols.json", ".git" },
@@ -260,7 +263,7 @@ vim.lsp.config["ols"] = {
   },
 }
 
-vim.lsp.config["nixd"] = {
+vim.lsp.config.nixd = {
   cmd = { "nixd" },
   cmd_env = vim.uv.getuid() == 0 and { NIX_REMOTE = "daemon" } or nil,
   filetypes = { "nix" },
@@ -274,7 +277,7 @@ vim.lsp.config["nixd"] = {
   },
 }
 
-vim.lsp.config["rust_analyzer"] = {
+vim.lsp.config.rust_analyzer = {
   cmd = { "rust-analyzer" },
   filetypes = { "rust" },
   root_markers = { "Cargo.toml", "rust-project.json", ".git" },
@@ -289,7 +292,7 @@ vim.lsp.config["rust_analyzer"] = {
 }
 
 -- C / C++ via clangd
-vim.lsp.config["clangd"] = {
+vim.lsp.config.clangd = {
   cmd = { "clangd" },
   filetypes = { "c", "cpp", "objc", "objcpp" },
   root_markers = {
@@ -301,7 +304,7 @@ vim.lsp.config["clangd"] = {
   },
 }
 
-vim.lsp.config["c3lsp"] = {
+vim.lsp.config.c3lsp = {
   cmd = {
     "c3lsp",
     "-c3c-path",
@@ -323,7 +326,7 @@ vim.lsp.config("jsonls", {
   },
 })
 
-vim.lsp.config["hls"] = {
+vim.lsp.config.hls = {
   cmd = { "haskell-language-server-wrapper", "--lsp" },
   filetypes = { "haskell", "lhaskell" },
   root_markers = {
@@ -344,7 +347,7 @@ vim.lsp.config["hls"] = {
   },
 }
 
-vim.lsp.config["gopls"] = {
+vim.lsp.config.gopls = {
   cmd = { "gopls" },
   filetypes = { "go", "gomod", "gowork", "gotmpl" },
   root_markers = { "go.mod", "go.work", ".git" },
@@ -360,7 +363,7 @@ vim.lsp.config["gopls"] = {
   },
 }
 
-vim.lsp.config["racket_langserver"] = {
+vim.lsp.config.racket_langserver = {
   cmd = { "racket", "-l", "racket-langserver" },
   filetypes = { "racket", "scheme" },
   root_markers = { "info.rkt", ".git", "justfile" },

@@ -1,11 +1,12 @@
-local M = {}
-M.didInit = false
+local M = { didInit = false }
 
+--- Load editor settings, plugins, and language servers once.
+---@param config string Absolute path to this configuration directory.
 function M.init(config)
   if vim.fn.has("nvim-0.12") == 0 then
     vim.api.nvim_echo({
       { "This config requires Neovim >= 0.12.0\n", "ErrorMsg" },
-      { "Press any key to exit",                   "MoreMsg" },
+      { "Press any key to exit", "MoreMsg" },
     }, true, {})
     vim.fn.getchar()
     vim.cmd.quit()
@@ -57,7 +58,7 @@ function M.init(config)
     })
 
     require("config.lsp")
-    require("config.core.context")
+    require("config.core.context").setup()
   end)
   if not success then
     M.didInit = false

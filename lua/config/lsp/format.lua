@@ -1,4 +1,4 @@
--- Format on save with one attached formatter, unless it already formats on save.
+-- Use the first attached formatter that does not handle saving itself.
 vim.api.nvim_create_autocmd("BufWritePre", {
   group = vim.api.nvim_create_augroup("my.format", { clear = true }),
   callback = function(event)

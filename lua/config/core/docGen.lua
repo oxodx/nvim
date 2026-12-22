@@ -1,16 +1,16 @@
-local docGen = {}
+local M = {}
 
 -- C/kernel-doc style: /** ... @param: ... Return: ... */
 local function generateCDoc(bufnr, row, line)
   -- strip static/inline/extern prefixes
   local stripped = line
-      :gsub("^%s*static%s+", "")
-      :gsub("^%s*inline%s+", "")
-      :gsub("^%s*extern%s+", "")
+    :gsub("^%s*static%s+", "")
+    :gsub("^%s*inline%s+", "")
+    :gsub("^%s*extern%s+", "")
 
   -- match: type *func_name(params) or type* func_name(params)
   local ret, name, params =
-      stripped:match("^%s*([%w_]+%s*%**)%s*([%w_]+)%s*%((.*)%)%s*{?%s*$")
+    stripped:match("^%s*([%w_]+%s*%**)%s*([%w_]+)%s*%((.*)%)%s*{?%s*$")
   if not name then
     return nil, "No C function signature found on current line"
   end
@@ -21,8 +21,8 @@ local function generateCDoc(bufnr, row, line)
   if params and params:match("%S") and not params:match("^%s*void%s*$") then
     for param in params:gmatch("([^,]+)") do
       local pname = param:match("([%w_]+)%s*$")
-          or param:match("%*%s*([%w_]+)")
-          or param:match("([%w_]+)%s*%[")
+        or param:match("%*%s*([%w_]+)")
+        or param:match("([%w_]+)%s*%[")
       if pname then
         table.insert(doc, " * @" .. pname .. ": ")
       end
@@ -48,12 +48,12 @@ local function generateGoDoc(bufnr, row, line)
 
   -- method with receiver: func (r *Receiver) Name(params) return
   name, params, ret =
-      line:match("^%s*func%s+%([^)]+%)%s+([%w_]+)%s*%((.-)%)%s*(.-)%s*{?%s*$")
+    line:match("^%s*func%s+%([^)]+%)%s+([%w_]+)%s*%((.-)%)%s*(.-)%s*{?%s*$")
 
   -- regular function: func Name(params) return
   if not name then
     name, params, ret =
-        line:match("^%s*func%s+([%w_]+)%s*%((.-)%)%s*(.-)%s*{?%s*$")
+      line:match("^%s*func%s+([%w_]+)%s*%((.-)%)%s*(.-)%s*{?%s*$")
   end
 
   if not name then
@@ -95,10 +95,10 @@ end
 local function generateRustDoc(bufnr, row, line)
   -- match: fn name(params) -> return or pub fn name...
   local name, params, ret =
-      line:match("^%s*pub%s+fn%s+([%w_]+)%s*%((.-)%)%s*%->%s*(.-)%s*{?%s*$")
+    line:match("^%s*pub%s+fn%s+([%w_]+)%s*%((.-)%)%s*%->%s*(.-)%s*{?%s*$")
   if not name then
     name, params, ret =
-        line:match("^%s*fn%s+([%w_]+)%s*%((.-)%)%s*%->%s*(.-)%s*{?%s*$")
+      line:match("^%s*fn%s+([%w_]+)%s*%((.-)%)%s*%->%s*(.-)%s*{?%s*$")
   end
   if not name then
     name, params = line:match("^%s*pub%s+fn%s+([%w_]+)%s*%((.-)%)%s*{?%s*$")
@@ -194,7 +194,8 @@ local generators = {
   python = generatePythonDoc,
 }
 
-function docGen.generateDoc()
+--- Insert a documentation stub for the function on the current line.
+function M.generateDoc()
   local bufnr = vim.api.nvim_get_current_buf()
   local row = vim.api.nvim_win_get_cursor(0)[1]
   local line = vim.api.nvim_buf_get_lines(bufnr, row - 1, row, false)[1]
@@ -219,9 +220,9 @@ function docGen.generateDoc()
   local cursorCol = #doc[1]
   for i, docline in ipairs(doc) do
     if
-        docline:match("%s$")
-        or docline:match(":%s*$")
-        or docline:match("%-%s*$")
+      docline:match("%s$")
+      or docline:match(":%s*$")
+      or docline:match("%-%s*$")
     then
       cursorRow = row + i - 1
       cursorCol = #docline
@@ -233,4 +234,4 @@ function docGen.generateDoc()
   vim.cmd("startinsert!")
 end
 
-return docGen
+return M

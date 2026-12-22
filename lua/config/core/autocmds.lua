@@ -10,9 +10,9 @@ if vim.fn.has("clipboard") == 0 then
     callback = function()
       local event = vim.v.event
       if
-          event.operator == "y"
-          and event.regname == ""
-          and #vim.api.nvim_list_uis() > 0
+        event.operator == "y"
+        and event.regname == ""
+        and #vim.api.nvim_list_uis() > 0
       then
         local lines = vim.deepcopy(event.regcontents)
         if event.regtype == "V" then
