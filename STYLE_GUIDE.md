@@ -19,7 +19,12 @@ from the fix.
 
 ## Formatting
 
-[`.editorconfig`](.editorconfig) defines the Lua formatting defaults.
+[`.editorconfig`](.editorconfig) sets the Lua editing defaults and the rules
+LuaLS applies when formatting. The 80-column target is not a hard limit.
+Review statement layout, unnecessary semicolons, comment spacing, naming, and
+module structure by hand. The formatter leaves semicolons alone because some
+are needed to separate statements, and it leaves comment spacing alone to
+preserve LuaLS annotations.
 
 - Put one statement per line and omit semicolons. Short guard clauses such
   as `if not path then return end` are fine; expand anything more involved.
