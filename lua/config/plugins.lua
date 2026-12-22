@@ -6,7 +6,7 @@ return {
       vim.cmd.colorscheme("tokyonight-night")
     end,
   },
-  { "b0o/schemastore.nvim", lazy = true },
+  { "b0o/schemastore.nvim",               lazy = true },
   {
     "SmiteshP/nvim-navic",
     opts = { highlight = true, icons = require("config.icons").kind },
@@ -163,7 +163,7 @@ return {
       require("config.serverSettings").setupCommands()
     end,
   },
-  { "folke/lazydev.nvim", ft = "lua", opts = {} },
+  { "folke/lazydev.nvim",   ft = "lua",              opts = {} },
 
   {
     "hrsh7th/nvim-cmp",
@@ -241,7 +241,8 @@ return {
     "nvim-telescope/telescope-fzf-native.nvim",
     cond = vim.fn.executable("cc") == 1,
     build = vim.fn.executable("make") == 1 and "make"
-      or "mkdir -p build && cc -O3 -fPIC -std=gnu99 -shared src/fzf.c -o build/libfzf.so",
+        or
+        "mkdir -p build && cc -O3 -fPIC -std=gnu99 -shared src/fzf.c -o build/libfzf.so",
   },
   {
     "ahmedkhalf/project.nvim",

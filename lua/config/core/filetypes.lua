@@ -26,7 +26,7 @@ local function manSyntax()
     vim.cmd.syntax("clear")
     vim.b.man_sect = "2"
     local ok, err =
-      pcall(vim.cmd.source, vim.env.VIMRUNTIME .. "/syntax/man.vim")
+        pcall(vim.cmd.source, vim.env.VIMRUNTIME .. "/syntax/man.vim")
     vim.b.man_sect = section
     if not ok then
       error(err)

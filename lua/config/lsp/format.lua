@@ -7,9 +7,9 @@ vim.api.nvim_create_autocmd("BufWritePre", {
       return
     end
     for _, client in
-      ipairs(
-        vim.lsp.get_clients({ bufnr = buf, method = "textDocument/formatting" })
-      )
+    ipairs(
+      vim.lsp.get_clients({ bufnr = buf, method = "textDocument/formatting" })
+    )
     do
       if not client:supports_method("textDocument/willSaveWaitUntil", buf) then
         vim.lsp.buf.format({ bufnr = buf, id = client.id, timeout_ms = 1000 })

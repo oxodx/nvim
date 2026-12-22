@@ -2,7 +2,7 @@ local home = vim.fn.stdpath("data") .. "/jvm"
 local jdk = home .. "/jdk"
 local markers = {
   { "settings.gradle", "settings.gradle.kts", "gradlew", "mvnw" },
-  { "build.gradle", "build.gradle.kts", "pom.xml" },
+  { "build.gradle",    "build.gradle.kts",    "pom.xml" },
   ".git",
 }
 
@@ -21,11 +21,11 @@ local function gradleClasspath(root)
   end
   local lib = vim.fn.glob(
     cache
-      .. "/wrapper/dists/gradle-"
-      .. version
-      .. "-*/*/gradle-"
-      .. version
-      .. "/lib",
+    .. "/wrapper/dists/gradle-"
+    .. version
+    .. "-*/*/gradle-"
+    .. version
+    .. "/lib",
     false,
     true
   )[1]
@@ -49,8 +49,8 @@ return function()
     root_dir = project,
     cmd = function(dispatchers, config)
       local data = vim.fn.stdpath("cache")
-        .. "/jdtls/"
-        .. vim.fn.sha256(config.root_dir)
+          .. "/jdtls/"
+          .. vim.fn.sha256(config.root_dir)
       return vim.lsp.rpc.start(
         { home .. "/jdtls/bin/jdtls", "-data", data },
         dispatchers,

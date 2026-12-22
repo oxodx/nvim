@@ -11,7 +11,7 @@ local function compileAndRun()
   local exe = vim.fn.expand("%:.:r")
   local src = vim.fn.expand("%:.")
   local default = vim.g.last_compile_cmd
-    or string.format("gcc -Wall -o %s %s", exe, src)
+      or string.format("gcc -Wall -o %s %s", exe, src)
 
   local cmd = vim.fn.input({
     prompt = "Compile: ",

@@ -7,7 +7,7 @@ vim.lsp.config("*", {
       config.name
     )
     config.settings =
-      vim.tbl_deep_extend("force", config.settings or {}, settings)
+        vim.tbl_deep_extend("force", config.settings or {}, settings)
   end,
 })
 
@@ -26,9 +26,9 @@ local function phpViewVar(client, fallback, onExtracted)
   local word = vim.fn.expand("<cword>")
   local inView = vim.api.nvim_buf_get_name(0):find("/views/", 1, true)
   if
-    not inView
-    or not client.root_dir
-    or not vim.fn.expand("<cWORD>"):find("$" .. word, 1, true)
+      not inView
+      or not client.root_dir
+      or not vim.fn.expand("<cWORD>"):find("$" .. word, 1, true)
   then
     return fallback()
   end
@@ -123,8 +123,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end
 
     if
-      client:supports_method("textDocument/documentSymbol")
-      and not vim.b[buf].navic_client_id
+        client:supports_method("textDocument/documentSymbol")
+        and not vim.b[buf].navic_client_id
     then
       require("nvim-navic").attach(client, buf)
     end
@@ -136,7 +136,7 @@ require("config.jvm")()
 local html = vim.fn.exepath("vscode-html-language-server")
 if html == "" then
   html = vim.fn.stdpath("data")
-    .. "/html/node_modules/.bin/vscode-html-language-server"
+      .. "/html/node_modules/.bin/vscode-html-language-server"
 end
 vim.lsp.config["markdown_html"] = {
   cmd = { html, "--stdio" },

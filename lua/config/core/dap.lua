@@ -5,7 +5,7 @@ function M.setup()
   if vim.fn.executable("gdb") == 1 then
     local dap = require("dap")
     dap.adapters.gdb =
-      { type = "executable", command = "gdb", args = { "-i", "dap" } }
+    { type = "executable", command = "gdb", args = { "-i", "dap" } }
     for _, ft in ipairs({ "c", "cpp", "rust" }) do
       dap.configurations[ft] = {
         {

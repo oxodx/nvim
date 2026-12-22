@@ -26,7 +26,10 @@ function serverSettings.setupCommands()
     end)
   end
   command.open_buf_config = function() selectServer(command.open_config) end
-  command.open_local_buf_config = function() selectServer(command.open_local_config) end
+  command.open_local_buf_config = function()
+    selectServer(command
+      .open_local_config)
+  end
 end
 
 return serverSettings
