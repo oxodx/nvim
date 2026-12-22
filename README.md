@@ -164,10 +164,10 @@ Gitsigns marks changes next to line numbers. Fugitive provides `:Git` for reposi
 | `gi` / `go` | Go to implementation or type definition |
 | `gr` / `gs` | Find references or show signature help |
 | `F2` | Rename a symbol |
-| `F3` or `<leader>f` (Normal or Visual) | Format the buffer or selection asynchronously |
+| `F3` or `<leader>r` (Normal or Visual) | Format the buffer or selection asynchronously |
 | `F4` | Show code actions |
 
-Symbol and formatting shortcuts depend on the attached server. [Format on save](lua/config/lsp/format.lua) uses the first attached formatter that doesn’t already handle saving through the LSP. Use `F3` or `<leader>f` for manual formatting. `<leader>f` waits briefly for a possible follow-up key, so shortcuts like `<leader>ff` still work.
+Symbol and formatting shortcuts depend on the attached server. [Format on save](lua/config/lsp/format.lua) uses the first attached formatter that doesn’t already handle saving through the LSP. Use `F3` or `<leader>r` for manual formatting.
 
 Lua formatting uses [EmmyLuaCodeStyle](https://github.com/CppCXY/EmmyLuaCodeStyle), built into `lua-language-server`. This config’s Lua style lives in [`.editorconfig`](.editorconfig); no separate formatter is needed.
 

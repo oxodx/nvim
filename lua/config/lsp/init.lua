@@ -108,7 +108,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     local function format()
       vim.lsp.buf.format({ async = true })
     end
-    for _, lhs in ipairs({ "<F3>", "<leader>f" }) do
+    for _, lhs in ipairs({ "<F3>", "<leader>r" }) do
       vim.keymap.set({ "n", "x" }, lhs, format, { buffer = buf, desc = "Format" })
     end
     map("n", "<F4>", vim.lsp.buf.code_action)
