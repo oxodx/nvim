@@ -38,7 +38,33 @@ local function manSyntax()
   ]])
 end
 
---- Register Markdown and man-page handlers in the editor's augroup.
+local function runQuickshell(buf)
+  local name = vim.api.nvim_buf_get_name(buf)
+  local root = name ~= "" and vim.fs.root(name, "shell.qml")
+  if not root then
+    return vim.notify("No ancestor shell.qml found", vim.log.levels.WARN)
+  end
+  local quickshell = vim.fn.exepath("quickshell")
+  if quickshell == "" then
+    quickshell = vim.fn.exepath("qs")
+  end
+  if quickshell == "" then
+    return vim.notify("Quickshell is not on PATH", vim.log.levels.WARN)
+  end
+
+  vim.cmd("botright new")
+  local cmd = { quickshell, "-p", vim.fs.joinpath(root, "shell.qml") }
+  local job = vim.fn.jobstart(cmd, {
+    cwd = root,
+    term = true,
+  })
+  if job <= 0 then
+    vim.cmd.bwipeout()
+    vim.notify("Failed to start Quickshell", vim.log.levels.ERROR)
+  end
+end
+
+--- Register filetype-specific handlers in the editor's augroup.
 ---@param group integer Autocommand group ID.
 function M.setup(group)
   vim.api.nvim_create_autocmd("FileType", {
@@ -50,6 +76,18 @@ function M.setup(group)
     group = group,
     pattern = "man",
     callback = man,
+  })
+  vim.api.nvim_create_autocmd("FileType", {
+    group = group,
+    pattern = "qml",
+    callback = function(event)
+      local function run()
+        runQuickshell(event.buf)
+      end
+      vim.api.nvim_buf_create_user_command(event.buf, "QuickshellRun", run, {
+        desc = "Run the nearest Quickshell config in a terminal",
+      })
+    end,
   })
 
   -- Register after SynSet, which clears existing syntax rules.

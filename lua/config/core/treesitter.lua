@@ -33,6 +33,7 @@ vim.treesitter.query.add_directive(
 )
 
 vim.treesitter.language.register("tsx", "typescriptreact")
+vim.treesitter.language.register("qmljs", "qml")
 
 vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("my.treesitter", { clear = true }),

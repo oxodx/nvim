@@ -239,6 +239,23 @@ vim.lsp.config.ts_ls = {
   },
 }
 
+local qmlls = vim.fn.exepath("qmlls")
+if qmlls == "" then
+  qmlls = vim.fn.exepath("qmlls6")
+end
+if qmlls ~= "" then
+  local cmd = { qmlls }
+  if vim.env.QML_IMPORT_PATH and vim.env.QML_IMPORT_PATH ~= "" then
+    cmd[#cmd + 1] = "-E"
+  end
+  vim.lsp.config("qmlls", {
+    cmd = cmd,
+    filetypes = { "qml" },
+    root_markers = { ".qmlls.ini", "shell.qml", "CMakeLists.txt", ".git" },
+  })
+  vim.lsp.enable("qmlls")
+end
+
 vim.lsp.config.zls = {
   cmd = { "zls" },
   filetypes = { "zig", "zir" },

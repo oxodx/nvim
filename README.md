@@ -212,6 +212,13 @@ npm install -g vscode-langservers-extracted typescript-language-server typescrip
 | Go, templ, Rust | `gopls`, `templ lsp`, `rust-analyzer` respectively |
 | Nix, Haskell | `nixd`, `haskell-language-server-wrapper` respectively |
 | Racket, Scheme | `racket -l racket-langserver` |
+| QML, Quickshell | `qmlls` or `qmlls6` (Qt 6) |
+
+### QML and Quickshell
+
+- Run `:TSInstall qmljs qmldir` for Tree-sitter highlighting. QML uses Neovim’s built-in syntax highlighting if the parser isn’t installed.
+- Put Qt 6’s `qmlls` or `qmlls6` on your `PATH` for completion, diagnostics, and formatting. If Quickshell’s QML modules are outside Qt’s default import directory, set `QML_IMPORT_PATH` to the directory containing `Quickshell/` before starting Neovim. The config passes `-E` when that variable is set; use Qt 6.8.2 or newer for this option.
+- From a QML buffer, `:QuickshellRun` runs the nearest ancestor `shell.qml` in a terminal split. Install `quickshell` (or `qs`) on your `PATH`, and save your changes before running. In the terminal, press `i` then `Ctrl-C` to stop it.
 
 ### Local tool paths
 
