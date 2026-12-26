@@ -1,3 +1,5 @@
+local formatter = require("config.lsp.format")
+
 vim.lsp.config("*", {
   root_markers = { ".git" },
   capabilities = require("cmp_nvim_lsp").default_capabilities(),
@@ -107,12 +109,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
     map("n", "gl", vim.diagnostic.open_float, "Show diagnostics")
     map("n", "<F2>", vim.lsp.buf.rename, "Rename symbol")
 
-    local function format()
-      vim.lsp.buf.format({ async = true })
-    end
-
-    for _, lhs in ipairs({ "<F3>", "<leader>r" }) do
-      map({ "n", "x" }, lhs, format, "Format")
+    for _, lhs in ipairs({ "<F3>", "<leader>v" }) do
+      map({ "n", "x" }, lhs, formatter.manual, "Format")
     end
     map("n", "<F4>", vim.lsp.buf.code_action, "Code actions")
 
@@ -395,7 +393,7 @@ vim.filetype.add({
   },
 })
 
-require("config.lsp.format")
+formatter.setup()
 
 -- Use nvim-lspconfig defaults for servers without local overrides.
 vim.lsp.enable({

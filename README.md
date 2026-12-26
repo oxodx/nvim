@@ -147,6 +147,7 @@ Gitsigns marks changes next to line numbers. Fugitive provides `:Git` for reposi
 | `F5` / `F9` | Start or continue debugging / toggle a breakpoint |
 | `F10` / `F11` / `F12` | Step over / step into / toggle the debugger UI |
 | `Space cn` / `Space cp` | Same next and previous quickfix jumps |
+| `Space tt` | Toggle the same bottom shell as `Alt-1` (Normal mode) |
 | `Space ft` | Toggle the same floating shell as `Alt-3` |
 | `Alt-1` / `Alt-2` / `Alt-3` | Toggle a horizontal, vertical, or floating shell |
 | `Space gg` | Toggle fullscreen LazyGit (if `lazygit` is installed) |
@@ -164,10 +165,10 @@ Gitsigns marks changes next to line numbers. Fugitive provides `:Git` for reposi
 | `gi` / `go` | Go to implementation or type definition |
 | `gr` / `gs` | Find references or show signature help |
 | `F2` | Rename a symbol |
-| `F3` or `<leader>r` (Normal or Visual) | Format the buffer or selection asynchronously |
+| `F3` or `<leader>v` (Normal or Visual) | Format the buffer or selection asynchronously |
 | `F4` | Show code actions |
 
-Symbol and formatting shortcuts depend on the attached server. [Format on save](lua/config/lsp/format.lua) uses the first attached formatter that doesn’t already handle saving through the LSP. Use `F3` or `<leader>r` for manual formatting.
+Symbol shortcuts depend on the attached server. [Format on save](lua/config/lsp/format.lua) prefers Prettier for JavaScript and TypeScript and Alejandra for Nix. Otherwise it uses the first attached formatter that doesn’t already handle saving through the LSP.
 
 Lua formatting uses [EmmyLuaCodeStyle](https://github.com/CppCXY/EmmyLuaCodeStyle), built into `lua-language-server`. This config’s Lua style lives in [`.editorconfig`](.editorconfig); no separate formatter is needed.
 
@@ -213,6 +214,14 @@ npm install -g vscode-langservers-extracted typescript-language-server typescrip
 | Nix, Haskell | `nixd`, `haskell-language-server-wrapper` respectively |
 | Racket, Scheme | `racket -l racket-langserver` |
 | QML, Quickshell | `qmlls` or `qmlls6` (Qt 6) |
+
+### JavaScript and TypeScript
+
+Prettier formats JavaScript, TypeScript, JSX, and TSX on save or with `F3` / `<leader>v`, even without a language server. Neovim prefers the project’s `node_modules/.bin/prettier`, then looks on `PATH`. Use `:MasonInstall prettier` for a fallback. If Prettier isn’t installed, formatting falls back to the attached language server.
+
+### Nix
+
+Alejandra formats `.nix` files on save or with `Space v` / `F3`, even without `nixd`. Install it with `nix profile add nixpkgs#alejandra` or add `pkgs.alejandra` to your NixOS or Home Manager packages.
 
 ### QML and Quickshell
 

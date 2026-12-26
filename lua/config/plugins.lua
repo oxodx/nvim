@@ -1,3 +1,5 @@
+local formatter = require("config.lsp.format")
+
 return {
   {
     "folke/tokyonight.nvim",
@@ -143,6 +145,13 @@ return {
         { "<leader>l", group = "Language tools" },
       },
     },
+  },
+
+  {
+    "stevearc/conform.nvim",
+    ft = vim.tbl_keys(formatter.formattersByFiletype),
+    cmd = "ConformInfo",
+    opts = { formatters_by_ft = formatter.formattersByFiletype },
   },
 
   -- Keep local server settings in lua/config/lsp/init.lua.

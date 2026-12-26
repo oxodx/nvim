@@ -187,7 +187,7 @@ end
 
 ## Review checklist
 
-- [ ] Format changed Lua with LuaLS. With `lua_ls` attached, use `Space r` or
+- [ ] Format changed Lua with LuaLS. With `lua_ls` attached, use `Space v` or
       `F3`; see [Diagnostics and LSP](README.md#diagnostics-and-lsp).
 - [ ] Review LuaLS diagnostics and run `git diff --check`.
 - [ ] Open Neovim and exercise the feature you changed. Check the relevant
