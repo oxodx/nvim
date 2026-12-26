@@ -197,7 +197,7 @@ The optional `commit`, `vim-dadbot-completion`, and `cmp-tw2css` sources are ina
 You can also install tools on your `PATH`. For example, these npm packages cover the web servers and PHP.
 
 ```sh
-npm install -g vscode-langservers-extracted typescript-language-server typescript intelephense
+npm install -g vscode-langservers-extracted typescript-language-server intelephense
 ```
 
 | Filetype | Server command |
@@ -218,6 +218,12 @@ npm install -g vscode-langservers-extracted typescript-language-server typescrip
 ### JavaScript and TypeScript
 
 Prettier formats JavaScript, TypeScript, JSX, and TSX on save or with `F3` / `<leader>v`, even without a language server. Neovim prefers the project’s `node_modules/.bin/prettier`, then looks on `PATH`. Use `:MasonInstall prettier` for a fallback. If Prettier isn’t installed, formatting falls back to the attached language server.
+
+`typescript-language-server` needs a TypeScript installation with `tsserver.js`. TypeScript 7 does not ship that file. The server prefers a compatible workspace version; for projects without one, install a Neovim-only fallback (adjust the prefix if `:echo stdpath('data')` differs):
+
+```sh
+npm install --prefix "${XDG_DATA_HOME:-$HOME/.local/share}/nvim/typescript" typescript@5.9.3
+```
 
 ### Nix
 

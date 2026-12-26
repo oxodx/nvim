@@ -4,12 +4,21 @@ vim.lsp.config("*", {
   root_markers = { ".git" },
   capabilities = require("cmp_nvim_lsp").default_capabilities(),
   before_init = function(_, config)
-    local settings = require("nlspsettings").get_settings(
-      config.root_dir or vim.fn.getcwd(),
-      config.name
-    )
-    config.settings =
-      vim.tbl_deep_extend("force", config.settings or {}, settings)
+    local root = config.root_dir or vim.fn.getcwd()
+    local defaults = config.settings or {}
+    if config.name == "nixd" and root == vim.fn.expand("~/dev/nix-config") then
+      local flake = ("(builtins.getFlake %s)"):format(vim.json.encode(root))
+      defaults = vim.tbl_deep_extend("force", defaults, {
+        nixd = {
+          nixpkgs = { expr = "import " .. flake .. ".inputs.nixpkgs {}" },
+          options = {
+            nixos = { expr = flake .. ".nixosConfigurations.laptop.options" },
+          },
+        },
+      })
+    end
+    local settings = require("nlspsettings").get_settings(root, config.name)
+    config.settings = vim.tbl_deep_extend("force", defaults, settings)
   end,
 })
 
@@ -219,8 +228,19 @@ vim.lsp.config.intelephense = {
   },
 }
 
+local tsserver = vim.fs.joinpath(
+  vim.fn.stdpath("data"),
+  "typescript/node_modules/typescript/lib/tsserver.js"
+)
+
 vim.lsp.config.ts_ls = {
   cmd = { "typescript-language-server", "--stdio" },
+  init_options = {
+    -- Use the workspace TypeScript first if it provides tsserver.js.
+    tsserver = {
+      fallbackPath = vim.fn.filereadable(tsserver) == 1 and tsserver or nil,
+    },
+  },
   filetypes = {
     "javascript",
     "javascriptreact",
@@ -250,6 +270,13 @@ if qmlls ~= "" then
     cmd = cmd,
     filetypes = { "qml" },
     root_markers = { ".qmlls.ini", "shell.qml", "CMakeLists.txt", ".git" },
+    on_init = function(client)
+      -- Request full semantic tokens instead of applying qmlls delta edits.
+      local tokens = client.server_capabilities.semanticTokensProvider
+      if tokens and type(tokens.full) == "table" then
+        tokens.full.delta = false
+      end
+    end,
   })
   vim.lsp.enable("qmlls")
 end

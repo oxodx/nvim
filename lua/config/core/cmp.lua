@@ -126,6 +126,23 @@ function M.setup()
     },
   })
 
+  local nixLib = require("config.core.nixLibCompletion")
+  nixLib.register(cmp)
+
+  -- Keep nixd's earlier candidates from lingering as fuzzy matches.
+  cmp.setup.filetype("nix", {
+    matching = {
+      disallow_fuzzy_matching = true,
+      disallow_partial_matching = true,
+      disallow_prefix_unmatching = true,
+    },
+    sources = cmp.config.sources(
+      { { name = "nvim_lsp", entry_filter = nixLib.preferLsp } },
+      { { name = "nix_lib" } },
+      { { name = "path" } }
+    ),
+  })
+
   cmp.setup.cmdline({ "/", "?" }, {
     mapping = cmp.mapping.preset.cmdline(),
     sources = { { name = "buffer" } },
